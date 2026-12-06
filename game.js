@@ -286,11 +286,12 @@ const defOf = pl => pl.kind === 'card' ? CARDS[pl.k] : SKILLS[pl.k];
 
 // ---------- dùng lá / kỹ năng ----------
 function needOpts(need, p, par) {
-  if (need.kind === 'player') return alive().filter(q => need.f(p, q, par)).map(q => ({ v: q.i, label: plabel(q) }));
+  // pl / card: để giao diện vẽ lựa chọn thành thẻ người chơi / thẻ vật phẩm
+  if (need.kind === 'player') return alive().filter(q => need.f(p, q, par)).map(q => ({ v: q.i, label: plabel(q), pl: q.i }));
   if (need.kind === 'node') return need.f(p, par).map(n => ({ v: n, label: nodeName(n), node: n }));
   if (need.kind === 'stall') return S.st.map((_, i) => i).filter(i => need.f(p, i, par)).map(i => ({ v: i, label: `${STALLS[i][0]} (${S.st[i].cr} thùng)`, stall: i }));
   if (need.kind === 'num') return [1, 2, 3, 4, 5, 6].map(v => ({ v, label: String(v) }));
-  if (need.kind === 'hand') return p.hand.map((k, i) => ({ v: i, label: CARDS[k].n }));
+  if (need.kind === 'hand') return p.hand.map((k, i) => ({ v: i, label: CARDS[k].n, card: k }));
   return [];
 }
 function usable(p, kind, ref, w) {
@@ -423,14 +424,14 @@ const RUN = {
     else if (t === 'cay') { log(`Cây đổ!`); toShelter(p); }
     else if (t === 'mat') { if (!loseCrate(p, 'Rơi Hàng')) log(`${p.name} chưa có thùng để mất.`); }
     else if (t === 'them') { give(p, 1); log(`${p.name} nhặt được 1 vật phẩm.`); }
-    else if (t === 'bot') { if (p.hand.length) S.choice = { seat: p.i, act: 'discard', prompt: 'Gió Cuốn: chọn 1 vật phẩm để bỏ.', opts: p.hand.map((k, i) => ({ v: i, label: CARDS[k].n })) }; else log(`${p.name} không có vật phẩm để bỏ.`); }
+    else if (t === 'bot') { if (p.hand.length) S.choice = { seat: p.i, act: 'discard', prompt: 'Gió Cuốn: chọn 1 vật phẩm để bỏ.', opts: p.hand.map((k, i) => ({ v: i, label: CARDS[k].n, card: k })) }; else log(`${p.name} không có vật phẩm để bỏ.`); }
     else if (t === 'hoi') { p.skOn = true; log(`${p.name} nghỉ chân, kỹ năng đã hồi.`); }
     else if (t === 'ngap') { p.stop = 1; log(`${p.name} lội vào chỗ Ngập Nước, lượt sau không được đi.`); }
     else if (t === 'pha') S.choice = { seat: p.i, act: 'pha', prompt: 'Bến Phà: sang bến khác không?', opts: [{ v: -1, label: 'Ở lại' }].concat(FER.filter(f => f !== p.pos).map(f => ({ v: f, label: nodeName(f), node: f }))) };
   },
   limit(q) {
     const p = PL(q.seat);
-    if (p.hand.length > 6) { S.queue.unshift({ t: 'limit', seat: p.i }); S.choice = { seat: p.i, act: 'discard', prompt: `${p.name} đang giữ ${p.hand.length} lá, bỏ bớt 1 lá (tối đa 6).`, opts: p.hand.map((k, i) => ({ v: i, label: CARDS[k].n })) }; }
+    if (p.hand.length > 6) { S.queue.unshift({ t: 'limit', seat: p.i }); S.choice = { seat: p.i, act: 'discard', prompt: `${p.name} đang giữ ${p.hand.length} lá, bỏ bớt 1 lá (tối đa 6).`, opts: p.hand.map((k, i) => ({ v: i, label: CARDS[k].n, card: k })) }; }
   },
   afterRoll() {
     const p = P();
