@@ -177,6 +177,26 @@ h1{font:800 40px/1.05 'Baloo 2',system-ui,sans-serif;margin:0}
 .pdice{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:-4px}
 .pdice svg{width:40px;height:40px}
 .teams{color:var(--mute)}
+/* màu đội: mỗi đội một màu + cờ đuôi nheo; --tc màu đội, --tf chữ trên nền đội, --tk chữ màu đội trên nền sáng */
+.tg.team{background:var(--tc);color:var(--tf);display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.tg.team svg{width:9px;height:11px;flex:none}
+.pcard.tm::after{content:'';position:absolute;right:-2px;top:-2px;width:26px;height:26px;border-top-right-radius:11px;background:linear-gradient(225deg,var(--tc) 0 48%,transparent 50%);pointer-events:none}
+.tscore{display:grid;gap:7px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px 9px}
+.tscore .tshd{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute)}
+.tscore .tshd b{font:800 16px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--ink)}
+.tbar{display:flex;gap:3px;height:16px}
+.tbar i{flex-basis:0;min-width:8px;background:var(--tc);border-radius:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16);transition:flex-grow .6s cubic-bezier(.3,1.4,.5,1)}
+.tleg{display:flex;flex-wrap:wrap;gap:4px 14px}
+.tleg span{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;color:var(--tk)}
+.tleg span svg{width:11px;height:13px;color:var(--tc)}
+.tleg b{font:800 22px/1 'Baloo 2',system-ui,sans-serif}
+.tleg .top b::after{content:'👑';font-size:13px;margin-left:3px;vertical-align:4px}
+.tsel{border:2px solid var(--tc);border-radius:8px;background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tk);font-weight:700;padding:4px 6px}
+.seat.t{box-shadow:inset 5px 0 0 var(--tc,transparent);padding-left:10px}
+.rank div.tm{border-left:6px solid var(--tc)}
+h2.tw{display:flex;align-items:center;gap:8px;color:var(--tk)}
+h2.tw svg{width:24px;height:30px;color:var(--tc)}
+@media(prefers-reduced-motion:reduce){.tbar i{transition:none}}
 .who{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:2px solid var(--line);padding-bottom:12px}
 .av{width:56px;height:56px}
 .pn{font:800 24px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--pc)}
@@ -237,7 +257,7 @@ input[type=text],select{min-height:44px;padding:6px 8px;border:1.5px solid var(-
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.hand{grid-template-columns:minmax(0,1fr)}}
 .panelbox{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px}
 .seat{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.seat.t{grid-template-columns:40px minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr) 80px auto}
+.seat.t{grid-template-columns:40px minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr) 112px auto}
 @media(max-width:640px){.seat,.seat.t{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}.seat>*:nth-child(n+4){grid-column:2/4}}
 .seat svg{width:40px;height:40px}
 .seat .nm{font-weight:700}
@@ -542,6 +562,11 @@ import * as G from './game.js';
 import {Talk} from './talk.js';
 import {Sound,sfxFromLog} from './sound.js';
 const {STALLS,TT,N,ENTRIES,X,Y,VW,VH,LOOKS,LK,CARDS,SKILLS,SK,FERRY,MARKET,TENT,GW,GH,C,M}=G;
+// màu đội
+const TM=t=>G.TEAMS[t]||G.TEAMS[1];
+const tVars=t=>`--tc:${TM(t).c};--tf:${TM(t).fg};--tk:${TM(t).k}`;
+const flagMini='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1.5 11.4V1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M1.5 1L9.5 3.6L1.5 6.2Z" fill="currentColor"/></svg>';
+const teamTag=t=>`<i class="tg team" style="${tVars(t)}">${flagMini}${G.teamName(t)}</i>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -633,7 +658,9 @@ function tokensAt(list,x,y,S,big){
   const L=list.length,os=L===1?o1:L===2?o2:L<=4?o4:o6,sc=L===1?(big||1.15):L===2?.86:.7;
   // viền trắng để quân nổi trên ô màu; người tới lượt có vòng cam
   return list.map((p,j)=>{const [dx,dy]=os[j];const cur=S&&p.i===S.cur&&!S.over;
-    return `<g transform="translate(${x+dx},${y+dy-4}) scale(${sc})" pointer-events="none"><circle r="20" fill="#fff" stroke="#1f2a30" stroke-width="1.5" opacity=".95"/>${cur?'<circle r="24.5" fill="none" stroke="#ff7a3d" stroke-width="5" class="ring"/>':''}${hitP.ids.includes(p.i)&&Date.now()<hitP.until?'<circle r="29" fill="rgba(226,37,43,.18)" stroke="#e2252b" stroke-width="5" stroke-dasharray="7 5" class="ring"/>':''}${sprite(p.look)}</g>`;}).join('');
+    const tc=S&&S.teams?TM(p.team).c:null;
+    const flag=tc?`<path d="M13 -13V-37" stroke="#1f2a30" stroke-width="2.4" stroke-linecap="round"/><path d="M13 -37L31 -31.5L13 -26Z" fill="${tc}" stroke="#1f2a30" stroke-width="1.8" stroke-linejoin="round"/>`:'';
+    return `<g transform="translate(${x+dx},${y+dy-4}) scale(${sc})" pointer-events="none"><circle r="20" fill="#fff" stroke="${tc||'#1f2a30'}" stroke-width="${tc?4:1.5}" opacity=".95"/>${cur?'<circle r="24.5" fill="none" stroke="#ff7a3d" stroke-width="5" class="ring"/>':''}${hitP.ids.includes(p.i)&&Date.now()<hitP.until?'<circle r="29" fill="rgba(226,37,43,.18)" stroke="#e2252b" stroke-width="5" stroke-dasharray="7 5" class="ring"/>':''}${sprite(p.look)}${flag}</g>`;}).join('');
 }
 function drawBoard(){
   const S=V&&V.S,o=V&&V.opt||{};
@@ -708,8 +735,8 @@ function playersHTML(S,me){
   ps.forEach(q=>{
     const cur=q.i===S.cur&&!S.over,lead=mx>0&&q.cr===mx,isMe=me&&q.i===me.i&&MODE==='net',nx=!S.over&&q.i===T.next&&!cur;
     const pk=PICK&&PICK.has(q.i),pkA=pk?` data-act="opt" data-v="${esc(JSON.stringify(PICK.get(q.i)))}" role="button" tabindex="0" aria-label="Chọn ${esc(q.name)}"`:'';
-    h+=`<div class="pcard${cur?' cur':''}${nx?' nx':''}${pk?' pick':PICK?' nopick':''}" style="--pc:${LOOKS[q.look].c}"${pkA}><span class="pav">${avatar(q.look,40)}<i class="pno" title="Thứ tự đi trong vòng">${T.num(q.i)}</i></span>
-      <div class="pm"><div class="pnm">${rkName(q.name,seatInfo(q))}${isMe?' <i class="tg me">bạn</i>':''}${q.bot?' <i class="tg">máy</i>':''}${nx?' <i class="tg nx">tiếp theo</i>':''}${S.teams?` <i class="tg">Đội ${q.team}</i>`:''}${lead?' <i class="tg lead" title="Đang dẫn đầu">dẫn đầu</i>':''}</div>
+    h+=`<div class="pcard${cur?' cur':''}${nx?' nx':''}${pk?' pick':PICK?' nopick':''}${S.teams?' tm':''}" style="--pc:${LOOKS[q.look].c}${S.teams?';'+tVars(q.team):''}"${pkA}><span class="pav">${avatar(q.look,40)}<i class="pno" title="Thứ tự đi trong vòng">${T.num(q.i)}</i></span>
+      <div class="pm"><div class="pnm">${rkName(q.name,seatInfo(q))}${isMe?' <i class="tg me">bạn</i>':''}${q.bot?' <i class="tg">máy</i>':''}${nx?' <i class="tg nx">tiếp theo</i>':''}${S.teams?' '+teamTag(q.team):''}${lead?' <i class="tg lead" title="Đang dẫn đầu">dẫn đầu</i>':''}</div>
       <div class="psk">${skTT(q.sk)}${q.skOn?'':' <span class="used">(đã dùng)</span>'}</div>
       ${badges(q).length||cur?`<div class="pbd">${cur?'<i class="bd now">Đang tới lượt</i>':''}${badges(q).map(b=>`<i class="bd">${b}</i>`).join('')}</div>`:''}</div>
       <div class="pst"><span title="Thùng đang giữ">${crateIco}<b>${q.cr}</b></span><span title="Số vật phẩm trên tay">${cardIco}<b class="c">${q.hand.length}</b></span></div>${bumpHTML(q.i)}
@@ -717,8 +744,15 @@ function playersHTML(S,me){
       </div>`;
   });
   h+='</div>';
-  if(S.teams){const sc=G.scores(S);h+=`<small class="teams">Tổng theo đội: ${[...sc].map(([t,v])=>`Đội ${t}: <b>${v}</b>`).join(' · ')}</small>`;}
+  if(S.teams)h+=teamScoreHTML(S);
   return h;
+}
+// tỉ số đội: thanh kéo co chia theo số thùng mỗi đội đang giữ
+function teamScoreHTML(S){
+  const sc=[...G.scores(S)].sort((a,b)=>a[0]-b[0]),tot=sc.reduce((a,[,v])=>a+v,0),mx=Math.max(...sc.map(([,v])=>v)),solo=mx>0&&sc.filter(([,v])=>v===mx).length===1;
+  return `<div class="teams tscore"><div class="tshd"><b>Tỉ số đội</b><span>${tot} thùng</span></div>
+    <div class="tbar" role="img" aria-label="${esc(sc.map(([t,v])=>`${G.teamName(t)} ${v} thùng`).join(', '))}">${sc.map(([t,v])=>`<i style="${tVars(t)};flex-grow:${tot?v:1}"></i>`).join('')}</div>
+    <div class="tleg">${sc.map(([t,v])=>`<span class="${solo&&v===mx?'top':''}" style="${tVars(t)}">${flagMini}${G.teamName(t)} <b>${v}</b></span>`).join('')}</div></div>`;
 }
 function homeMine(){const m=$('#mine'),w=$('.boardwrap');if(m&&m.parentElement!==w)w.appendChild(m);}
 // bảng bên phải: khung cố định (#pTop, #mineSlot, #pBot), mỗi lần chỉ thay phần đổi —
@@ -1036,8 +1070,8 @@ function renderOver(){
   const canHost=MODE==='local'||V.host;
   const ps=S.players.filter(q=>!q.out).slice().sort((a,b)=>b.cr-a.cr);let h='';
   if(S.over.tie)h=`<h2>Hoà rồi!</h2><p>${S.over.tie.map(i=>esc(S.players[i].name)).join(', ')} vào đua chung kết: bàn chỉ còn đúng 1 thùng, ai lấy được trước thì thắng ngay.</p>`;
-  else{const w=S.players[S.over.win];h=S.over.team?`<h2>Đội ${S.over.team} thắng!</h2><p>Tổng ${S.over.mx} thùng.</p>`:`<h2>${esc(w.name)} thắng!</h2><p>${S.over.final?'Lấy được thùng cuối cùng ở vòng chung kết.':`Gom được ${w.cr} thùng trước khi bão cuốn sạch chợ.`}</p>`;}
-  if(!S.over.final)h+=`<div class="rank">${ps.map(q=>`<div><span><span class="dot" style="background:${LOOKS[q.look].c}"></span>${rkName(q.name,seatInfo(q))}${S.teams?` (Đội ${q.team})`:''}</span><span>${q.cr} thùng</span></div>`).join('')}</div>`;
+  else{const w=S.players[S.over.win];h=S.over.team?`<h2 class="tw" style="${tVars(S.over.team)}">${flagMini}${G.teamName(S.over.team)} thắng!</h2><p>Tổng ${S.over.mx} thùng.</p>`:`<h2>${esc(w.name)} thắng!</h2><p>${S.over.final?'Lấy được thùng cuối cùng ở vòng chung kết.':`Gom được ${w.cr} thùng trước khi bão cuốn sạch chợ.`}</p>`;}
+  if(!S.over.final)h+=`<div class="rank">${ps.map(q=>`<div${S.teams?` class="tm" style="${tVars(q.team)}"`:''}><span><span class="dot" style="background:${LOOKS[q.look].c}"></span>${rkName(q.name,seatInfo(q))}${S.teams?' '+teamTag(q.team):''}</span><span>${q.cr} thùng</span></div>`).join('')}</div>`;
   if(S.rated&&S.rated.length){
     h+=`<div class="rated"><b>Điểm rank</b>${S.rated.map(x=>{const d=x.nw-x.old,a=rankOf(x.old),b=rankOf(x.nw),ch=x.games>1&&a!==b;return `<div><span>${rkName(x.name,{acc:1,rt:x.nw,gm:x.games})}${ch?` <small>${d>0?'lên':'xuống'} <b style="color:${b[1]}">${b[2]}</b></small>`:''}</span><span>${x.old} → <b>${x.nw}</b> <span class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</span></span></div>`;}).join('')}<small class="ratedNote">Mỗi ván được cộng 8 điểm tham gia; thua chỉ bị trừ một nửa.</small></div>`;
     if(ME){const m=S.rated.find(x=>x.name===ME.name);if(m){ME.rating=m.nw;ME.games=m.games;}}
@@ -1255,8 +1289,8 @@ function renderLobby(){
     // chọn nhân vật bằng hình: bấm vào con muốn chọn (con đã có người lấy thì mờ)
     const lookSel=can?`<div class="lookpick" role="radiogroup" aria-label="Nhân vật">${LK.map(k=>{const taken=k!==s.look&&lookUsed.has(k);return `<button type="button" class="lk${k===s.look?' on':''}" role="radio" aria-checked="${k===s.look}" data-act="pickLook" data-seat="${i}" data-look="${k}" ${taken?'disabled':''} data-tt="${esc(LOOKS[k].n+'|'+(k===s.look?'Đang chọn':taken?'Đã có người chọn':'Bấm để chọn'))}">${avatar(k,30)}</button>`;}).join('')}</div>`:`<span class="lkname">${esc(LOOKS[s.look].n)}</span>`;
     const skSel=`<select data-seat="${i}" data-f="sk" ${can?'':'disabled'} aria-label="Kỹ năng"><option value="">Kỹ năng ngẫu nhiên</option>${SK.map(k=>`<option value="${k}" title="${esc(SKILLS[k].d)}" ${k===s.sk?'selected':''} ${k!==s.sk&&used.has(k)?'disabled':''}>${SKILLS[k].n}</option>`).join('')}</select>`;
-    const teamSel=V.teams?`<select data-seat="${i}" data-f="team" ${can||host?'':'disabled'} aria-label="Đội">${[1,2,3].map(t=>`<option value="${t}" ${t===s.team?'selected':''}>Đội ${t}</option>`).join('')}</select>`:'';
-    h+=`<div class="seat${V.teams?' t':''}">${avatar(s.look)}<div class="nm">${rkName(s.name,s)}${mine?' (bạn)':''}<small>${s.bot?'Máy':s.online?'Đang online':'Mất kết nối'}</small></div>${lookSel}${skSel}${teamSel}<div>${host&&!mine?(s.bot?`<button class="btn alt sm" data-act="rmSeat" data-i="${i}">Xoá</button>`:`<button class="btn alt sm kick" data-act="kickSeat" data-i="${i}" data-nm="${esc(s.name)}">Mời ra</button>`):''}</div></div>`;
+    const teamSel=V.teams?`<select class="tsel" style="${tVars(s.team)}" data-seat="${i}" data-f="team" ${can||host?'':'disabled'} aria-label="Đội">${[1,2,3].map(t=>`<option value="${t}" ${t===s.team?'selected':''}>${G.teamName(t)}</option>`).join('')}</select>`:'';
+    h+=`<div class="seat${V.teams?' t':''}"${V.teams?` style="${tVars(s.team)}"`:''}>${avatar(s.look)}<div class="nm">${rkName(s.name,s)}${mine?' (bạn)':''}<small>${s.bot?'Máy':s.online?'Đang online':'Mất kết nối'}</small></div>${lookSel}${skSel}${teamSel}<div>${host&&!mine?(s.bot?`<button class="btn alt sm" data-act="rmSeat" data-i="${i}">Xoá</button>`:`<button class="btn alt sm kick" data-act="kickSeat" data-i="${i}" data-nm="${esc(s.name)}">Mời ra</button>`):''}</div></div>`;
   });
   h+=`<p><small>Kỹ năng đã chọn thì người khác không chọn trùng. Xem mô tả kỹ năng trong "Luật chơi".</small></p>`;
   if(host)h+=`<div class="acts"><button class="btn alt" data-act="addBot" ${V.seats.length>=6?'disabled':''}>Thêm máy</button><label class="chip" style="color:var(--ink);background:#fff;border-color:var(--line);display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-act="teams" ${V.teams?'checked':''}> Chơi theo đội</label><button class="btn hot big" data-act="start" style="margin-left:auto">Bắt đầu ván</button></div>`;
@@ -1283,7 +1317,7 @@ function send(a,seat){
 function openLocalSetup(){
   const def=[['Bạn',0],['Máy 1',1],['Máy 2',1],['Máy 3',1],['Người 5',0],['Người 6',0]];
   let h=`<h2>Chơi một máy</h2><p>Chọn 2 đến 6 người. Kỹ năng để trống thì được chia ngẫu nhiên.</p>`;
-  def.forEach(([n,b],i)=>{h+=`<div class="seat t"><input type="checkbox" id="on${i}" ${i<4?'checked':''} aria-label="Tham gia" style="width:24px;height:24px"><input type="text" id="nm${i}" value="${esc(n)}" maxlength="16" aria-label="Tên"><select id="lk${i}" aria-label="Nhân vật">${LK.map((k,j)=>`<option value="${k}" ${j===i?'selected':''}>${LOOKS[k].n}</option>`).join('')}</select><select id="sk${i}" aria-label="Kỹ năng"><option value="">Kỹ năng ngẫu nhiên</option>${SK.map(k=>`<option value="${k}" title="${esc(SKILLS[k].d)}">${SKILLS[k].n}</option>`).join('')}</select><select id="tm${i}" aria-label="Đội">${[1,2,3].map(t=>`<option value="${t}" ${(i%2)+1===t?'selected':''}>Đội ${t}</option>`).join('')}</select><select id="bt${i}" aria-label="Người hay máy"><option value="0" ${b?'':'selected'}>Người</option><option value="1" ${b?'selected':''}>Máy</option></select></div>`;});
+  def.forEach(([n,b],i)=>{h+=`<div class="seat t" style="${tVars((i%2)+1)}"><input type="checkbox" id="on${i}" ${i<4?'checked':''} aria-label="Tham gia" style="width:24px;height:24px"><input type="text" id="nm${i}" value="${esc(n)}" maxlength="16" aria-label="Tên"><select id="lk${i}" aria-label="Nhân vật">${LK.map((k,j)=>`<option value="${k}" ${j===i?'selected':''}>${LOOKS[k].n}</option>`).join('')}</select><select id="sk${i}" aria-label="Kỹ năng"><option value="">Kỹ năng ngẫu nhiên</option>${SK.map(k=>`<option value="${k}" title="${esc(SKILLS[k].d)}">${SKILLS[k].n}</option>`).join('')}</select><select id="tm${i}" class="tsel" style="${tVars((i%2)+1)}" aria-label="Đội">${[1,2,3].map(t=>`<option value="${t}" ${(i%2)+1===t?'selected':''}>${G.teamName(t)}</option>`).join('')}</select><select id="bt${i}" aria-label="Người hay máy"><option value="0" ${b?'':'selected'}>Người</option><option value="1" ${b?'selected':''}>Máy</option></select></div>`;});
   h+=`<p><label><input type="checkbox" id="lteams"> Chơi theo đội (cột Đội; số người mỗi đội phải bằng nhau)</label></p><div class="err" id="lerr"></div><div class="acts"><button class="btn hot" data-act="localStart">Bắt đầu</button><button class="btn alt" data-act="home">Quay lại</button></div>`;
   $('#lobbyBox').innerHTML=h;hide('home');show('lobby');
 }
@@ -1585,6 +1619,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.classList.contains('tsel')){el.style.cssText=tVars(+el.value);const st=el.closest('.seat.t');if(st)st.style.cssText=tVars(+el.value);}
   if(el.dataset.act==='teams')return api('teams',{on:el.checked});
   if(el.dataset.seat!=null&&el.dataset.f){const i=+el.dataset.seat,f=el.dataset.f;const body={[f]:f==='team'?+el.value:el.value};if(i!==V.you)body.i=i;api('seat',body);}
 });
