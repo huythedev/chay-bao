@@ -189,9 +189,9 @@ export const CARDS = {
     needs: [NP('t', 'Người thứ nhất?', (p, q) => onB(q)), NP('t2', 'Đổi chỗ với ai?', (p, q, par) => onB(q) && q.i !== par.t)],
     eff: pl => { const a = PL(pl.par.t), b = PL(pl.par.t2); if (pl.imm.includes(a.i) || pl.imm.includes(b.i) || a.sh || b.sh || a.out || b.out) { log('Không đổi chỗ được.'); return; } const t = a.pos; teleport(a, b.pos); if (teleport(b, t)) { log(`${a.name} và ${b.name} đổi chỗ cho nhau.`); // cả hai chịu hiệu ứng ô mới tới, không lấy thùng
       S.queue.unshift({ t: 'land', node: a.pos, seat: a.i, noTake: 1 }, { t: 'land', node: b.pos, seat: b.i, noTake: 1 }); } } },
-  bam: { n: 'Bám Đuôi', x: 2, time: 'turn', d: 'Trước khi đổ xí ngầu: tới một ô sát cạnh người chơi bất kỳ.', ok: p => beforeMove(p),
+  bam: { n: 'Bám Đuôi', x: 2, time: 'turn', d: 'Trước khi đổ xí ngầu: tới một ô sát cạnh người chơi bất kỳ; bạn chịu hiệu ứng của ô đó nhưng không được lấy thùng.', ok: p => beforeMove(p),
     needs: [NP('t', 'Bám theo ai?', (p, q) => q !== p && onB(q)), { key: 'n', kind: 'node', prompt: 'Đứng ở ô nào?', f: (p, par) => N[PL(par.t).pos].adj }],
-    eff: pl => { if (teleport(PL(pl.seat), pl.par.n)) log(`${PL(pl.seat).name} bám theo ${PL(pl.par.t).name}.`); } },
+    eff: pl => { if (teleport(PL(pl.seat), pl.par.n)) { log(`${PL(pl.seat).name} bám theo ${PL(pl.par.t).name}.`); S.queue.unshift({ t: 'land', node: pl.par.n, seat: pl.seat, noTake: 1 }); } } },
   daubung: { n: 'Đau Bụng', x: 1, atk: 1, time: 'turn', d: 'Một người chơi mất trọn lượt kế tiếp: không bốc bài, không đổ, không đi, không dùng bài.',
     needs: [NP('t', 'Ai bị đau bụng?', tOther)], eff: pl => { const q = PL(pl.par.t); if (immune(pl, q)) return; q.skip = 1; log(`${q.name} bị đau bụng, mất lượt tới.`); } },
   muibanh: { n: 'Mùi Bánh Nướng', x: 1, atk: 1, time: 'turn', d: 'Kéo một người chơi tới ô sát cạnh bạn; họ chịu hiệu ứng của ô đó nhưng không được lấy thùng. Nếu bạn đang trong Lều, kéo họ vào Lều cùng.',
