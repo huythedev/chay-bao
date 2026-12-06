@@ -719,7 +719,10 @@ export function viewFor(s, seat, all) {
   }
   v.tdlLeft = s.tdl ? Math.max(0, s.tdl - Date.now()) : 0;
   // ô người đang tới lượt có thể đi tới: cho mọi người cùng xem
-  { const p = s.players[s.cur]; v.peek = s.phase === 'move' && !s.over && p && !p.sh && !p.out ? [...reach(p.pos, s.steps).keys()] : []; }
+  // kể cả lúc vừa đổ xong, đang chờ người khác phản ứng (Đổi xí ngầu, Khoá Chân…): đánh dấu sẵn theo số hiện tại
+  { const p = s.players[s.cur], rolling = s.phase === 'rolling' && s.steps > 0 && p && !p.noMove;
+    v.peek = (s.phase === 'move' || rolling) && !s.over && p && !p.sh && !p.out ? [...reach(p.pos, s.steps).keys()] : [];
+    v.peekSoon = rolling || (s.phase === 'move' && s.hold > Date.now()); }
   v.holdLeft = s.hold ? Math.max(0, s.hold - Date.now()) : 0;
   v.storm = v.storm.map(() => -1); v.item = v.item.length; v.queue = v.queue.length;
   return v;

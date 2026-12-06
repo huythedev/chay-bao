@@ -13,6 +13,7 @@ const ICON = {
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
   vol: '<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6"/>',
   volOff: '<path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6"/>',
+  hide: '<path d="M4 5h16v11H9l-5 4z"/><path d="M3 3l18 18"/>',
 };
 const svg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const QUICK = ['👍', '😂', '😱', 'GG', 'Nhanh lên nào!', 'Ối dồi ôi'];
@@ -71,6 +72,15 @@ const CSS = `
 .tm.me .b{background:#ffe2cf;border-color:#f3b48f;border-radius:14px 4px 14px 14px;text-align:left}
 .tm.me.cont .b{border-radius:14px}
 .tm.big .b{font-size:28px;line-height:1.1;background:none;border:0;padding:0 4px}
+.tm .n{display:flex;align-items:center;gap:4px}
+.tmute{display:inline-grid;place-items:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--mute);cursor:pointer;opacity:0;transition:opacity .12s}
+.tm:hover .tmute,.tmute:focus-visible{opacity:1}
+@media(hover:none){.tmute{opacity:.6}}
+.tmute:hover{background:#efe4c8;color:#b3261e}
+.tmuted{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 12px;font-size:12px;color:var(--mute);background:#f4ead2;border-bottom:1.5px solid var(--line)}
+.tmuted[hidden]{display:none}
+.tmuted button{display:inline-flex;align-items:center;gap:4px;min-height:28px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 4px 0 10px;font-size:12px;font-weight:600;cursor:pointer}
+.tmuted button:hover{border-color:var(--acc)}
 .tday{align-self:center;font-size:12px;color:var(--mute);margin:8px 0 2px}
 .tquick{display:flex;gap:5px;padding:6px 10px 0;overflow-x:auto;scrollbar-width:none}
 .tquick button{flex:none;min-height:32px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:2px 10px;font-size:13px;font-weight:600;cursor:pointer}
@@ -101,6 +111,7 @@ export function Talk({ api, toast, esc, looks }) {
     <section class="tpanel" id="tpanel" role="dialog" aria-label="Chat trong phòng" hidden>
       <div class="thd"><h2>Chat <small id="troom"></small></h2><button class="tib" data-t="close" aria-label="Đóng chat">${svg('x', 22)}</button></div>
       <div class="tvoice" id="tvoice"></div>
+      <div class="tmuted" id="tmuted" hidden></div>
       <div class="tmsgs" id="tmsgs" aria-live="polite"></div>
       <div class="tquick">${QUICK.map(q => `<button type="button" data-t="quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
       <form class="tform" id="tform" autocomplete="off"><input id="tin" maxlength="300" placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn"><button id="tsend" aria-label="Gửi" disabled>${svg('send', 20)}</button></form>
@@ -117,6 +128,10 @@ export function Talk({ api, toast, esc, looks }) {
   const peers = new Map();   // vid → { pc, audio, cands: ICE tới trước khi có mô tả phiên }
   const lmute = new Set();   // người mình tự tắt tiếng (chỉ máy này)
   const level = new Map();   // vid → đang nói?
+  // ẩn tin nhắn của từng người (theo mã công khai trong phòng), nhớ trên máy này
+  const cmute = new Set((() => { try { return JSON.parse(localStorage.getItem('cb-cmute') || '[]'); } catch (e) { return []; } })());
+  const saveCmute = () => { try { localStorage.setItem('cb-cmute', JSON.stringify([...cmute].slice(-50))); } catch (e) {} };
+  const cname = new Map();   // mã công khai → tên gần nhất (để hiện trong danh sách đang ẩn)
 
   // ---------- chat ----------
   const nameColor = m => m.w || !looks[m.look] ? '#5a676c' : looks[m.look].c;
@@ -124,19 +139,27 @@ export function Talk({ api, toast, esc, looks }) {
   const onlyEmoji = t => t.length <= 8 && /^(\p{Extended_Pictographic}|️|‍|\s)+$/u.test(t);
   function renderMsgs(stick) {
     const box = $('#tmsgs'); const atEnd = stick || box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    if (!msgs.length) { box.innerHTML = '<p class="empty">Chưa có tin nhắn nào. Chào cả phòng một câu đi!</p>'; return; }
+    renderMuted();
+    const shown = msgs.filter(m => !cmute.has(m.p));
+    if (!shown.length) { box.innerHTML = `<p class="empty">${msgs.length ? 'Các tin nhắn đều đang bị ẩn.' : 'Chưa có tin nhắn nào. Chào cả phòng một câu đi!'}</p>`; return; }
     let h = '', prev = null;
-    for (const m of msgs) {
+    for (const m of shown) {
       const day = new Date(m.at).toDateString();
       if (!prev || new Date(prev.at).toDateString() !== day) h += `<div class="tday">${new Date(m.at).toLocaleDateString('vi-VN')}</div>`;
       const me = V && m.p === V.me, cont = prev && prev.p === m.p && prev.n === m.n && m.at - prev.at < 120e3;
       h += `<div class="tm${me ? ' me' : ''}${cont ? ' cont' : ''}${onlyEmoji(m.t) ? ' big' : ''}" style="--nc:${nameColor(m)}">`
-        + (cont || me ? '' : `<p class="n">${esc(m.n)}${m.w ? ' <em>· đang xem</em>' : ''}</p>`)
+        + (cont || me ? '' : `<p class="n">${esc(m.n)}${m.w ? ' <em>· đang xem</em>' : ''}<button type="button" class="tmute" data-t="cmute" data-p="${esc(m.p)}" title="Ẩn tin nhắn của ${esc(m.n)}" aria-label="Ẩn tin nhắn của ${esc(m.n)}">${svg('hide', 14)}</button></p>`)
         + `<div class="b">${esc(m.t)}</div><time datetime="${new Date(m.at).toISOString()}">${hhmm(m.at)}</time></div>`;
       prev = m;
     }
     box.innerHTML = h;
     if (atEnd) box.scrollTop = box.scrollHeight;
+  }
+  function renderMuted() {
+    for (const m of msgs) cname.set(m.p, m.n);
+    const box = $('#tmuted'), ids = [...cmute].filter(p => cname.has(p));
+    box.hidden = !ids.length;
+    box.innerHTML = ids.length ? `<span>Đang ẩn tin của:</span>${ids.map(p => `<button type="button" data-t="cunmute" data-p="${esc(p)}" title="Hiện lại tin nhắn của ${esc(cname.get(p))}">${esc(cname.get(p))}${svg('x', 14)}</button>`).join('')}` : '';
   }
   function badge() {
     $('#tbd').textContent = unread ? (unread > 9 ? '9+' : unread) : '';
@@ -353,6 +376,11 @@ export function Talk({ api, toast, esc, looks }) {
     if (t === 'vjoin') return joinVoice();
     if (t === 'vleave') return leaveVoice();
     if (t === 'vmute') return toggleMute();
+    if (t === 'cmute' || t === 'cunmute') {
+      const p = b.dataset.p; if (t === 'cmute') cmute.add(p); else cmute.delete(p); saveCmute();
+      if (t === 'cmute') toast(`Đã ẩn tin nhắn của ${cname.get(p) || 'người này'}. Bấm tên ở đầu khung chat để hiện lại.`);
+      renderMsgs(); return;
+    }
     if (t === 'lmute') {
       const vid = b.dataset.vid; if (lmute.has(vid)) lmute.delete(vid); else lmute.add(vid);
       const p = peers.get(vid); if (p) p.audio.muted = lmute.has(vid);
@@ -392,9 +420,9 @@ export function Talk({ api, toast, esc, looks }) {
         for (const m of d.chat) {
           if (msgs.some(x => x.id === m.id)) continue;
           msgs.push(m); if (msgs.length > 200) msgs = msgs.slice(-160);
-          if (!open && !(V && m.p === V.me)) { unread++; peek(m); }
+          if (!open && !(V && m.p === V.me) && !cmute.has(m.p)) { unread++; peek(m); }
         }
-        badge(); if (open) renderMsgs(V && d.chat.some(m => m.p === V.me));
+        badge(); if (open) renderMsgs(V && d.chat.some(m => m.p === V.me)); else renderMuted();
         return true;
       }
       if (d.rtc) { onRtc(d.rtc); return true; }
