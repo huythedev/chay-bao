@@ -20,8 +20,10 @@ process.on('uncaughtException', e => logErr('uncaughtException', e));
 process.on('unhandledRejection', e => logErr('unhandledRejection', e));
 const rooms = new Map();
 const ACC = makeAccounts(process.env.ACCOUNTS || path.join(DIR, 'accounts.json'), (process.env.ADMINS || 'elaina').split(',').map(x => x.trim().toLowerCase()));
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js' };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js', '/talk.js': 'talk.js', '/sound.js': 'sound.js' };
+// máy chủ STUN/TURN cho voice chat (WebRTC). Đổi bằng biến ICE (JSON), vd: ICE='[{"urls":"turn:host:3478","username":"u","credential":"p"}]'
+const ICE = (() => { try { return JSON.parse(process.env.ICE || ''); } catch (e) { return [{ urls: 'stun:stun.l.google.com:19302' }]; } })();
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg' };
 
 // Tailscale Funnel: nếu đang mở công khai cổng của game thì đưa link https lên đầu danh sách mời
 let funnelUrl = null;
@@ -57,7 +59,7 @@ let saveT = null;
 function saveSoon() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    const out = [...rooms.values()].filter(r => r.seats.length).map(r => ({ code: r.code, host: r.host, seats: r.seats, teams: r.teams, S: r.S, at: r.at || Date.now() }));
+    const out = [...rooms.values()].filter(r => r.seats.length).map(r => ({ code: r.code, host: r.host, seats: r.seats, teams: r.teams, S: r.S, chat: (r.chat || []).slice(-CHAT_KEEP), pub: Object.fromEntries(r.pub || []), at: r.at || Date.now() }));
     fs.writeFile(SAVE + '.tmp', JSON.stringify(out), e => { if (!e) fs.rename(SAVE + '.tmp', SAVE, () => {}); });
   }, 800);
 }
@@ -67,13 +69,13 @@ try {
   { if (x.S && x.S.st?.length !== G.STALLS.length) x.S = null; // ván của bản đồ cũ: về sảnh chờ
     if (x.S?.win) x.S.win.dl = Date.now() + G.WIN_MS; // cho mọi người đủ thời gian vào lại
     if (x.S?.tdl) x.S.tdl = Date.now() + G.TURN_MS;
-    rooms.set(x.code, { ...x, clients: new Map(), watch: new Map(), timer: null, lastMv: 0 }); }
+    rooms.set(x.code, { ...x, chat: x.chat || [], pub: new Map(Object.entries(x.pub || {})), clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }); }
   if (rooms.size) console.log(`Đã nạp lại ${rooms.size} phòng từ rooms.json.`);
 } catch (e) { if (e.code !== 'ENOENT') console.error('Không đọc được rooms.json:', e.message); }
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { code, host: null, seats: [], teams: false, S: null, clients: new Map(), watch: new Map(), timer: null, lastMv: 0 }; rooms.set(code, r); }
+  if (!r) { r = { code, host: null, seats: [], teams: false, S: null, chat: [], clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }; rooms.set(code, r); }
   return r;
 }
 const rk = s => { const u = s && s.acc && ACC.get(s.acc); return u ? { acc: 1, rt: u.rating, gm: u.games } : {}; };
@@ -83,6 +85,22 @@ const seatOf = (r, cid) => r.seats.findIndex(s => s.cid === cid);
 const playerOf = (r, si) => r.S ? r.S.players.findIndex(p => p.oi === si) : -1;
 const watchers = r => [...r.watch].filter(([c]) => online(r, c) && seatOf(r, c) < 0).map(([, w]) => ({ name: w.name, wid: w.wid }));
 const hostName = r => (r.seats.find(s => s.cid === r.host) || r.watch.get(r.host) || {}).name || '';
+// ---------- chat + voice chat ----------
+// chat: lưu trong phòng (r.chat), đẩy tới mọi máy qua SSE { chat: [tin] }; mới vào thì nhận { chatAll: [...] }
+// voice: WebRTC nối thẳng giữa các máy (mesh); server chỉ chuyển tín hiệu { rtc: { from, data } }.
+// mỗi người trong voice có vid riêng (công khai), không bao giờ lộ cid (cid là "chìa khoá" của ghế).
+const CHAT_KEEP = 80, CHAT_LEN = 300;
+const whoIn = (r, cid) => { const si = seatOf(r, cid); if (si >= 0) return { name: r.seats[si].name, look: r.seats[si].look, w: 0 }; const w = r.watch.get(cid); return w ? { name: w.name, look: null, w: 1 } : null; };
+const pubId = (r, cid) => { r.pub ||= new Map(); let p = r.pub.get(cid); if (!p) { p = Math.random().toString(36).slice(2, 10); r.pub.set(cid, p); } return p; };
+const voiceList = r => [...r.voice].filter(([c]) => whoIn(r, c)).map(([c, v]) => ({ vid: pubId(r, c), name: whoIn(r, c).name, muted: !!v.muted }));
+const toCid = (r, cid, obj) => { for (const res of r.clients.get(cid) || []) send(res, obj); };
+const toAll = (r, obj) => { for (const [c] of r.clients) toCid(r, c, obj); };
+function canChat(r, cid) { // chống spam: tối đa 6 tin / 8 giây mỗi máy
+  const now = Date.now(); r.rate ||= new Map();
+  const ts = (r.rate.get(cid) || []).filter(t => now - t < 8000);
+  if (ts.length >= 6) return false;
+  ts.push(now); r.rate.set(cid, ts); return true;
+}
 // sảnh: các phòng còn người online hoặc vừa chơi trong 6 giờ qua
 function roomList() {
   const now = Date.now();
@@ -100,6 +118,7 @@ function view(r, cid) {
     code: r.code, you: si, pi, host: r.host === cid, teams: r.teams, addrs: addrs(),
     seats: r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team, online: s.bot || online(r, s.cid), ...rk(s) })),
     watchers: watchers(r), hostName: hostName(r),
+    voice: voiceList(r), me: pubId(r, cid), inVoice: r.voice.has(cid),
     S: r.S ? G.viewFor(r.S, pi) : null, opt: r.S && pi >= 0 ? G.options(r.S, pi) : null, now: Date.now() };
 }
 function send(res, obj) { res.write(`data: ${JSON.stringify(obj)}\n\n`); }
@@ -354,13 +373,14 @@ function api(body) {
         else { const p = r.S.players[playerOf(r, i)]; Object.assign(st, { bot: true, cid: null, left: 0 }); if (p) { p.bot = true; if (!r.S.over) r.S.log.unshift(`${st.name} bị chủ phòng mời ra, máy chơi thay.`); } }
       }
       (r.ban ||= []).push({ cid: kc, acc: kacc, name: ACC.key(kname), until: Date.now() + 15 * 60e3 });
+      if (kc) r.voice.delete(kc);
       // báo cho máy của người đó rồi ngắt kết nối
       const set = kc && r.clients.get(kc);
       if (set) { for (const res of set) { try { send(res, { kicked: `Chủ phòng ${hostName(r)} đã mời bạn ra khỏi phòng ${r.code}.` }); res.end(); } catch (e) {} } r.clients.delete(kc); }
       return { ok: 1 };
     }
     case 'leave': { // rời phòng: ở phòng chờ thì bỏ ghế; đang chơi thì máy chơi thay
-      r.watch.delete(cid);
+      r.watch.delete(cid); r.voice.delete(cid);
       if (si >= 0) {
         if (!r.S) r.seats.splice(si, 1);
         else { const s = r.seats[si], p = r.S.players[playerOf(r, si)]; s.bot = true; s.left = 1; s.cid = null; if (p) { p.bot = true; if (!r.S.over) r.S.log.unshift(`${s.name} rời phòng, máy chơi thay.`); } }
@@ -369,16 +389,50 @@ function api(body) {
       return { ok: 1 };
     }
     case 'lobby': { if (!isHost) return { err: 'Chỉ chủ phòng làm được.' }; r.S = null; return { ok: 1 }; }
+    case 'chat': {
+      const me = whoIn(r, cid); if (!me) return { err: 'Vào phòng rồi mới chat được.' };
+      const t = String(body.text || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\s+\n/g, '\n').trim().slice(0, CHAT_LEN);
+      if (!t) return { err: 'Tin nhắn trống.' };
+      if (!canChat(r, cid)) return { err: 'Gửi chậm lại chút nhé.' };
+      const m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), p: pubId(r, cid), n: me.name, look: me.look, w: me.w, t };
+      r.chat.push(m); if (r.chat.length > CHAT_KEEP * 2) r.chat = r.chat.slice(-CHAT_KEEP);
+      toAll(r, { chat: [m] }); r.at = Date.now(); saveSoon();
+      return { ok: 1 };
+    }
+    case 'voice': { // vào / rời / tắt mic voice chat
+      if (!whoIn(r, cid)) return { err: 'Vào phòng rồi mới nói chuyện được.' };
+      if (body.on === false) { r.voice.delete(cid); return { ok: 1 }; }
+      const v = r.voice.get(cid) || { muted: false };
+      if (body.muted != null) v.muted = !!body.muted;
+      if (!r.voice.has(cid) && r.voice.size >= 10) return { err: 'Voice chat đã đủ 10 người.' };
+      r.voice.set(cid, v);
+      return { ok: 1, vid: pubId(r, cid), ice: ICE };
+    }
+    case 'rtc': { // chuyển offer/answer/ICE giữa 2 máy trong voice
+      if (!r.voice.has(cid)) return { err: 'Bạn chưa vào voice.' };
+      const to = [...r.voice.keys()].find(c => pubId(r, c) === body.to); if (!to) return { ok: 1, gone: 1 };
+      toCid(r, to, { rtc: { from: pubId(r, cid), data: body.data } });
+      return { ok: 1 };
+    }
   }
   return { err: 'Lệnh không hợp lệ.' };
 }
 
+const NOCAST = new Set(['delRoom', 'chat', 'rtc']); // các lệnh tự gửi tin riêng, không cần gửi lại cả bàn
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && FILES[url.pathname]) {
     const f = path.join(DIR, FILES[url.pathname]);
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)], 'Cache-Control': 'no-cache' });
     return fs.createReadStream(f).pipe(res);
+  }
+  if (req.method === 'GET' && /^\/audio\/(sfx\/)?[a-z_-]+\.mp3$/.test(url.pathname)) { // nhạc nền + hiệu ứng (soạn bằng HAw)
+    const f = path.join(DIR, url.pathname);
+    return fs.stat(f, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': TYPES['.mp3'], 'Content-Length': st.size, 'Cache-Control': 'max-age=86400' });
+      fs.createReadStream(f).pipe(res);
+    });
   }
   if (req.method === 'GET' && url.pathname.startsWith('/history/')) { // xem lại ván đã xong
     const id = url.pathname.slice(9).replace(/[^a-z0-9]/g, ''), h = HIST.find(x => x.id === id);
@@ -401,9 +455,12 @@ const server = http.createServer((req, res) => {
     res.write('retry: 2000\n\n');
     if (!r.clients.has(cid)) r.clients.set(cid, new Set());
     r.clients.get(cid).add(res);
+    if (r.chat.length) send(res, { chatAll: r.chat.slice(-CHAT_KEEP) });
     broadcast(r);
     const hb = setInterval(() => res.write(': ping\n\n'), 20000);
-    req.on('close', () => { clearInterval(hb); r.clients.get(cid)?.delete(res); broadcast(r); });
+    req.on('close', () => { clearInterval(hb); r.clients.get(cid)?.delete(res); broadcast(r);
+      // mất kết nối hẳn 20 giây thì bỏ khỏi voice (rớt mạng ngắn thì giữ, cuộc gọi WebRTC vẫn chạy)
+      if (r.voice.has(cid)) setTimeout(() => { if (!online(r, cid) && r.voice.delete(cid)) broadcast(r); }, 20000).unref(); });
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api') {
@@ -411,7 +468,7 @@ const server = http.createServer((req, res) => {
     req.on('data', c => { data += c; if (data.length > 1e5) req.destroy(); });
     req.on('end', () => {
       let out;
-      try { const body = JSON.parse(data || '{}'); out = api(body); const r = rooms.get(G.roomCode(body.room)); if (r && out.ok && body.op !== 'delRoom') broadcast(r); }
+      try { const body = JSON.parse(data || '{}'); out = api(body); const r = rooms.get(G.roomCode(body.room)); if (r && out.ok && !NOCAST.has(body.op)) broadcast(r); }
       catch (e) { logErr('api', e); out = { err: 'Lỗi server: ' + e.message }; }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(out));
     });
