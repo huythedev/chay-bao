@@ -1,0 +1,128 @@
+# Phòng HEHE, Máy Ông Rùa (Chở Giúp), Máy Cô Mèo (Có Qua Có Lại), Máy Bé Sóc (Bắt Chước), elaina (Lượm Lặt)
+11:03:57 [v1] Đổ chọn người đi đầu: Máy Ông Rùa 2, Máy Cô Mèo 3, Máy Bé Sóc 1, elaina 3. Hoà, đổ lại: Máy Cô Mèo 5, elaina 1. Máy Cô Mèo đi trước.
+11:03:57 [v1] Thứ tự lượt: Máy Cô Mèo → Máy Bé Sóc → elaina → Máy Ông Rùa.
+11:03:57 [v1] Lượt của Máy Cô Mèo.
+11:04:00 [v1] Máy Cô Mèo dùng lá Tay Nhanh nhắm vào Máy Ông Rùa.
+11:04:01 [v1] Máy Bé Sóc dùng kỹ năng Bắt Chước.
+11:04:01 [v1] Máy Cô Mèo lấy 1 vật phẩm của Máy Ông Rùa.
+11:04:01 [v1] Máy Bé Sóc bắt chước, lá Tay Nhanh về tay.
+11:04:03 [v1] Máy Cô Mèo đổ ra 3.
+11:04:11 [v1] Máy Cô Mèo lấy 1 thùng ở sạp Ngư Cụ.
+11:04:13 [v1] Lượt của Máy Bé Sóc.
+11:04:16 [v1] Máy Bé Sóc dùng lá Tay Nhanh nhắm vào Máy Cô Mèo.
+11:04:17 [v1] Máy Bé Sóc lấy 1 vật phẩm của Máy Cô Mèo.
+11:04:19 [v1] Máy Bé Sóc đổ ra 4.
+11:04:24 [v1] elaina dùng kỹ năng Lượm Lặt.
+11:04:24 [v1] elaina lượm lại lá đã dùng.
+11:04:29 [v1] Máy Bé Sóc nhặt được 1 vật phẩm.
+11:04:30 [v1] Lượt của elaina.
+11:04:34 [v1] elaina dùng lá Tay Nhanh nhắm vào Máy Ông Rùa.
+11:04:36 [v1] elaina lấy 1 vật phẩm của Máy Ông Rùa.
+11:04:38 [v1] elaina dùng lá Vé Phà.
+11:04:39 [v1] elaina đi phà tới Bến Ngã Tư.
+11:04:44 [v1] elaina đổ ra 1.
+11:04:46 [v1] elaina nghỉ chân, kỹ năng đã hồi.
+11:04:49 [v1] elaina dùng kỹ năng Lượm Lặt.
+11:04:49 [v1] elaina lượm lại lá đã dùng.
+11:04:54 [v1] elaina dùng lá Tay Nhanh nhắm vào Máy Ông Rùa.
+11:04:55 [v1] elaina lấy 1 vật phẩm của Máy Ông Rùa.
+11:05:02 [v1] elaina dùng lá Vỏ Chuối nhắm vào Máy Bé Sóc.
+11:05:04 [v1] Máy Bé Sóc trượt ngã, mất lá Vé Phà.
+11:05:04 [v1] Lượt của Máy Ông Rùa.
+11:05:06 [v1] Máy Ông Rùa đổ ra 5.
+11:05:11 [v1] Máy Ông Rùa lấy 1 thùng ở sạp Gốm Sứ.
+11:05:14 [v2] Sang vòng 2.
+11:05:14 [v2] Lượt của Máy Cô Mèo.
+11:05:16 [v2] Máy Cô Mèo đổ ra 4.
+11:05:19 [v2] Máy Cô Mèo lấy 1 thùng ở sạp Đèn Dầu.
+11:05:23 [v2] Lượt của Máy Bé Sóc.
+11:05:25 [v2] Máy Bé Sóc đổ ra 2.
+11:05:29 [v2] Máy Bé Sóc dùng lá Xí Ngầu Số 3.
+11:05:30 [v2] Xí ngầu đổi thành 3.
+11:05:35 [v2] Máy Bé Sóc lấy 1 thùng ở sạp Mây Tre.
+11:05:39 [v2] Lượt của elaina.
+11:05:40 [v2] elaina đổ ra 5.
+11:05:51 [v2] elaina nhặt được 1 vật phẩm.
+11:05:56 [v2] elaina bỏ lá Vé Phà.
+11:06:00 [v2] elaina dùng lá Giành Hàng nhắm vào Máy Cô Mèo.
+11:06:03 [v2] elaina lấy 1 thùng của Máy Cô Mèo.
+11:06:05 [v2] Lượt của Máy Ông Rùa.
+11:06:06 [v2] Máy Ông Rùa đổ ra 5.
+11:06:11 [v2] Máy Ông Rùa nhặt được 1 vật phẩm.
+11:06:15 [v2] Máy Ông Rùa dùng lá Quà Tặng.
+11:06:16 [v2] Máy Ông Rùa bốc thêm 2 lá.
+11:06:17 [v3] Sang vòng 3.
+11:06:17 [v3] Lượt của Máy Cô Mèo.
+11:06:20 [v3] Máy Cô Mèo dùng lá Đặt Hàng Xa.
+11:06:20 [v3] Máy Cô Mèo lấy 1 thùng ở sạp Ô Dù.
+11:06:23 [v3] Máy Cô Mèo đổ ra 3.
+11:06:30 [v3] Máy Cô Mèo lấy 1 thùng ở sạp Nến.
+11:06:32 [v3] Lượt của Máy Bé Sóc.
+11:06:34 [v3] Máy Bé Sóc đổ ra 2.
+11:06:38 [v3] Máy Bé Sóc lấy 1 thùng ở sạp Đèn Dầu.
+11:06:41 [v3] Lượt của elaina.
+11:06:46 [v3] elaina dùng lá Vỏ Chuối nhắm vào Máy Cô Mèo.
+11:06:47 [v3] Máy Cô Mèo trượt ngã, mất lá Áo Mưa.
+11:06:49 [v3] elaina đổ ra 6.
+11:06:53 [v3] elaina đá Máy Cô Mèo sang ô bên cạnh.
+11:06:53 [v3] elaina lấy 1 thùng của Máy Cô Mèo.
+11:06:53 [v3] Máy Cô Mèo lội vào chỗ Ngập Nước, lượt sau không được đi.
+11:06:54 [v3] elaina lấy 1 thùng ở sạp Muối Biển.
+11:07:18 [v3] Lượt của Máy Ông Rùa.
+11:07:20 [v3] Máy Ông Rùa đổ ra 5.
+11:07:26 [v3] Máy Ông Rùa lấy 1 thùng ở sạp Mứt Gừng.
+11:07:30 [v4] Sang vòng 4.
+11:07:30 [v4] Lượt của Máy Cô Mèo.
+11:07:30 [v4] Máy Cô Mèo lượt này không được di chuyển.
+11:07:31 [v4] Lượt của Máy Bé Sóc.
+11:07:32 [v4] Máy Bé Sóc bỏ lá Rủ Rê.
+11:07:34 [v4] Máy Bé Sóc đổ ra 4.
+11:07:38 [v4] Máy Bé Sóc lấy 1 thùng ở sạp Gốm Sứ.
+11:07:41 [v4] Lượt của elaina.
+11:07:45 [v4] elaina đổ ra 5.
+11:07:49 [v4] elaina lấy 1 thùng ở sạp Trà.
+11:08:00 [v4] Lượt của Máy Ông Rùa.
+11:08:03 [v4] Máy Ông Rùa đổ ra 6.
+11:08:07 [v4] Máy Ông Rùa lấy 1 thùng ở sạp Nón Lá.
+11:08:11 [v5] Sang vòng 5.
+11:08:11 [v5] Lượt của Máy Cô Mèo.
+11:08:13 [v5] Máy Cô Mèo đổ ra 3.
+11:08:19 [v5] Máy Cô Mèo nhặt được 1 vật phẩm.
+11:08:21 [v5] Lượt của Máy Bé Sóc.
+11:08:23 [v5] Máy Bé Sóc bỏ lá Ống Nhòm.
+11:08:24 [v5] Máy Bé Sóc đổ ra 4.
+11:08:28 [v5] elaina dùng lá Xí Ngầu Số 6.
+11:08:32 [v5] Xí ngầu đổi thành 6.
+11:08:42 [v5] Máy Bé Sóc đá Máy Ông Rùa sang ô bên cạnh.
+11:08:42 [v5] Máy Bé Sóc lấy 1 thùng của Máy Ông Rùa.
+11:08:42 [v5] Máy Bé Sóc lấy 1 thùng ở sạp Nón Lá.
+11:08:44 [v5] Lượt của elaina.
+11:08:48 [v5] elaina đổ ra 4.
+11:08:52 [v5] elaina dùng lá Xí Ngầu Số 1.
+11:08:56 [v5] Xí ngầu đổi thành 1.
+11:09:01 [v5] elaina đá Máy Cô Mèo sang ô bên cạnh.
+11:09:01 [v5] elaina lấy 1 thùng của Máy Cô Mèo.
+11:09:02 [v5] Máy Cô Mèo đá Máy Bé Sóc sang ô bên cạnh.
+11:09:02 [v5] Máy Cô Mèo lấy 1 thùng của Máy Bé Sóc.
+11:09:04 [v5] Máy Bé Sóc đá Máy Ông Rùa sang ô bên cạnh.
+11:09:04 [v5] Máy Bé Sóc lấy 1 thùng của Máy Ông Rùa.
+11:09:04 [v5] Máy Ông Rùa lội vào chỗ Ngập Nước, lượt sau không được đi.
+11:09:10 [v5] elaina nhặt được 1 vật phẩm.
+11:09:12 [v5] elaina dùng lá Phát Quà.
+11:09:15 [v5] Mỗi người bốc thêm 1 lá.
+11:09:17 [v5] Máy Bé Sóc bỏ lá Ống Nhòm.
+11:09:18 [v5] Máy Cô Mèo bỏ lá Còi Trưởng Chợ.
+11:09:19 [v5] Máy Ông Rùa bỏ lá Còi Báo Động.
+11:09:27 [v5] elaina dùng lá Đóng Cửa nhắm vào Máy Bé Sóc.
+11:09:31 [v5] Máy Bé Sóc không được lấy thùng ở sạp trong 1 lượt.
+11:09:56 [v5] Lượt của Máy Ông Rùa.
+11:09:56 [v5] Máy Ông Rùa lượt này không được di chuyển.
+11:09:57 [v5] Máy Ông Rùa bỏ lá Xí Ngầu Số 2.
+11:09:58 [v6] Sang vòng 6.
+11:09:58 [v6] Lượt của Máy Cô Mèo.
+11:10:00 [v6] Máy Cô Mèo bỏ lá Phát Quà.
+11:10:01 [v6] Máy Cô Mèo đổ ra 6.
+11:10:12 [v6] Máy Cô Mèo lấy 1 thùng ở sạp Nến.
+11:10:17 [v6] Lượt của Máy Bé Sóc.
+11:10:18 [v6] Máy Bé Sóc bỏ lá Mùi Bánh Nướng.
+11:10:19 [v6] Máy Bé Sóc đổ ra 2.

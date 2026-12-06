@@ -1,0 +1,186 @@
+# Phòng 8DNC7, elaina (Có Qua Có Lại), Máy Bé Sóc (Làm Từ Thiện)
+17:09:43 [v1] Đổ chọn người đi đầu: elaina 4, Máy Bé Sóc 3. elaina đi trước.
+17:09:43 [v1] Thứ tự lượt: elaina → Máy Bé Sóc.
+17:09:43 [v1] Lượt của elaina.
+17:09:54 [v1] elaina dùng kỹ năng Có Qua Có Lại nhắm vào Máy Bé Sóc.
+17:09:54 [v1] elaina tặng Máy Bé Sóc 1 lá, nhận lại 2 lá.
+17:10:01 [v1] elaina dùng lá Tay Nhanh nhắm vào Máy Bé Sóc.
+17:10:01 [v1] elaina lấy 1 vật phẩm của Máy Bé Sóc.
+17:10:07 [v1] elaina đổ ra 1.
+17:10:10 [v1] elaina lấy 1 thùng ở sạp Muối Biển.
+17:10:11 [v1] Lượt của Máy Bé Sóc.
+17:10:15 [v1] Máy Bé Sóc dùng kỹ năng Làm Từ Thiện nhắm vào elaina.
+17:10:15 [v1] elaina mất 1 thùng (làm từ thiện).
+17:10:16 [v1] Máy Bé Sóc đổ ra 2.
+17:10:20 [v1] Máy Bé Sóc nhặt được 1 vật phẩm.
+17:10:23 [v2] Sang vòng 2.
+17:10:23 [v2] Lượt của elaina.
+17:10:28 [v2] elaina dùng lá Tay Nhanh nhắm vào Máy Bé Sóc.
+17:10:28 [v2] elaina lấy 1 vật phẩm của Máy Bé Sóc.
+17:10:34 [v2] elaina dùng lá Còi Trưởng Chợ nhắm vào Máy Bé Sóc.
+17:10:34 [v2] elaina và Máy Bé Sóc đổi chỗ cho nhau.
+17:10:34 [v2] elaina nhặt được 1 vật phẩm.
+17:10:37 [v2] elaina dùng lá Vỏ Chuối nhắm vào Máy Bé Sóc.
+17:10:37 [v2] Máy Bé Sóc trượt ngã, mất lá Áo Mưa.
+17:10:40 [v2] elaina đổ ra 1.
+17:10:45 [v2] elaina lấy 1 thùng ở sạp Ngư Cụ.
+17:10:47 [v2] Lượt của Máy Bé Sóc.
+17:10:49 [v2] Máy Bé Sóc đổ ra 6.
+17:10:53 [v2] Máy Bé Sóc lấy 1 thùng ở sạp Đèn Dầu.
+17:10:56 [v3] Sang vòng 3.
+17:10:56 [v3] Lượt của elaina.
+17:11:02 [v3] elaina đổ ra 5.
+17:11:07 [v3] elaina dùng lá Xí Ngầu Số 4.
+17:11:07 [v3] Xí ngầu đổi thành 4.
+17:11:13 [v3] elaina đá Máy Bé Sóc sang ô bên cạnh.
+17:11:13 [v3] elaina lấy 1 thùng của Máy Bé Sóc.
+17:11:13 [v3] elaina lấy 1 thùng ở sạp Đèn Dầu.
+17:11:15 [v3] elaina dùng lá Quà Tặng.
+17:11:15 [v3] elaina bốc thêm 2 lá.
+17:11:18 [v3] elaina dùng lá Khoá Chân nhắm vào Máy Bé Sóc.
+17:11:18 [v3] Máy Bé Sóc sẽ không được di chuyển ở lượt tới.
+17:11:21 [v3] Lượt của Máy Bé Sóc.
+17:11:21 [v3] Máy Bé Sóc lượt này không được di chuyển.
+17:11:23 [v4] Sang vòng 4.
+17:11:23 [v4] Lượt của elaina.
+17:11:28 [v4] elaina đổ ra 3.
+17:11:32 [v4] elaina lấy 1 thùng ở sạp Đèn Dầu.
+17:11:35 [v4] elaina dùng lá Mùi Bánh Nướng nhắm vào Máy Bé Sóc.
+17:11:35 [v4] elaina kéo Máy Bé Sóc tới cạnh mình.
+17:11:37 [v4] Máy Bé Sóc lội vào chỗ Ngập Nước, lượt sau không được đi.
+17:11:38 [v4] Lượt của Máy Bé Sóc.
+17:11:38 [v4] Máy Bé Sóc lượt này không được di chuyển.
+17:11:40 [v5] Sang vòng 5.
+17:11:40 [v5] Lượt của elaina.
+17:11:42 [v5] elaina đổ ra 5.
+17:11:46 [v5] elaina lấy 1 thùng ở sạp Trà.
+17:11:50 [v5] Lượt của Máy Bé Sóc.
+17:11:53 [v5] Máy Bé Sóc đổ ra 1.
+17:11:56 [v5] elaina dùng lá Rào Đường nhắm vào Máy Bé Sóc.
+17:11:56 [v5] elaina sẽ chọn đường cho Máy Bé Sóc.
+17:11:59 [v6] Sang vòng 6.
+17:11:59 [v6] Lượt của elaina.
+17:12:03 [v6] elaina đổ ra 6.
+17:12:07 [v6] elaina nghỉ chân, kỹ năng đã hồi.
+17:12:23 [v6] elaina dùng kỹ năng Có Qua Có Lại nhắm vào Máy Bé Sóc.
+17:12:23 [v6] elaina tặng Máy Bé Sóc 1 lá, nhận lại 2 lá.
+17:12:29 [v6] elaina bỏ lá Giấy Ra Lều.
+17:12:31 [v6] Lượt của Máy Bé Sóc.
+17:12:34 [v6] Máy Bé Sóc đổ ra 6.
+17:12:42 [v7] Sang vòng 7.
+17:12:42 [v7] Lượt của elaina.
+17:12:53 [v7] elaina bỏ lá Còi Trưởng Chợ.
+17:12:58 [v7] elaina dùng lá Đau Bụng nhắm vào Máy Bé Sóc.
+17:12:58 [v7] Máy Bé Sóc bị đau bụng, mất lượt tới.
+17:13:01 [v7] elaina đổ ra 4.
+17:13:04 [v7] elaina lấy 1 thùng ở sạp Ô Dù.
+17:13:06 [v8] Máy Bé Sóc mất lượt này.
+17:13:06 [v8] Sang vòng 8.
+17:13:06 [v8] Lượt của elaina.
+17:13:10 [v8] elaina dùng lá Đặt Hàng Xa.
+17:13:10 [v8] elaina lấy 1 thùng ở sạp Kẹo Lạc.
+17:13:11 [v8] elaina đổ ra 4.
+17:13:15 [v8] elaina lấy 1 thùng ở sạp Bánh Đa.
+17:13:17 [v8] Lượt của Máy Bé Sóc.
+17:13:20 [v8] Máy Bé Sóc đổ ra 3.
+17:13:22 [v8] Máy Bé Sóc lấy 1 thùng ở sạp Mứt Gừng.
+17:13:25 [v9] Sang vòng 9.
+17:13:25 [v9] Lượt của elaina.
+17:13:25 [v9] elaina đổ ra 2.
+17:13:28 [v9] elaina lấy 1 thùng ở sạp Áo Phao.
+17:13:29 [v9] Lượt của Máy Bé Sóc.
+17:13:31 [v9] Máy Bé Sóc bỏ lá Rủ Rê.
+17:13:33 [v9] Máy Bé Sóc đổ ra 3.
+17:13:37 [v9] Máy Bé Sóc nghỉ chân, kỹ năng đã hồi.
+17:13:40 [v9] Máy Bé Sóc dùng kỹ năng Làm Từ Thiện nhắm vào elaina.
+17:13:40 [v9] elaina mất 1 thùng (làm từ thiện).
+17:13:41 [v10] Sang vòng 10.
+17:13:41 [v10] Lượt của elaina.
+17:13:50 [v10] elaina bỏ lá Ống Nhòm.
+17:13:54 [v10] elaina đổ ra 5.
+17:14:03 [v10] Lượt của Máy Bé Sóc.
+17:14:06 [v10] Máy Bé Sóc bỏ lá Vé Phà.
+17:14:08 [v10] Máy Bé Sóc đổ ra 3.
+17:14:09 [v10] Máy Bé Sóc lấy 1 thùng ở sạp Nón Lá.
+17:14:12 [v11] Sang vòng 11.
+17:14:12 [v11] Lượt của elaina.
+17:14:15 [v11] elaina bỏ lá Vé Phà.
+17:14:23 [v11] elaina dùng lá Bám Đuôi nhắm vào Máy Bé Sóc.
+17:14:24 [v11] elaina bám theo Máy Bé Sóc.
+17:14:32 [v11] elaina đổ ra 6.
+17:14:36 [v11] elaina nghỉ chân, kỹ năng đã hồi.
+17:14:44 [v11] elaina dùng kỹ năng Có Qua Có Lại nhắm vào Máy Bé Sóc.
+17:14:44 [v11] elaina tặng Máy Bé Sóc 1 lá, nhận lại 2 lá.
+17:14:49 [v11] elaina dùng lá Phát Quà.
+17:14:53 [v11] Mỗi người bốc thêm 1 lá.
+17:14:55 [v11] Lượt của Máy Bé Sóc.
+17:14:56 [v11] Máy Bé Sóc bỏ lá Bám Đuôi.
+17:14:57 [v11] Máy Bé Sóc đổ ra 2.
+17:15:07 [v11] Máy Bé Sóc lấy 1 thùng ở sạp Ô Dù.
+17:15:09 [v12] Sang vòng 12.
+17:15:09 [v12] Lượt của elaina.
+17:15:17 [v12] elaina bỏ lá Phát Quà.
+17:15:18 [v12] elaina đổ ra 2.
+17:15:22 [v12] elaina dùng lá Xí Ngầu Số 3.
+17:15:23 [v12] Xí ngầu đổi thành 3.
+17:15:28 [v12] elaina đá Máy Bé Sóc sang ô bên cạnh.
+17:15:28 [v12] elaina lấy 1 thùng của Máy Bé Sóc.
+17:15:28 [v12] elaina lấy 1 thùng ở sạp Ô Dù.
+17:15:42 [v12] Lượt của Máy Bé Sóc.
+17:15:43 [v12] Máy Bé Sóc bỏ lá Xí Ngầu Số 1.
+17:15:45 [v12] Máy Bé Sóc đổ ra 4.
+17:15:54 [v12] Máy Bé Sóc nghỉ chân, kỹ năng đã hồi.
+17:15:57 [v12] Máy Bé Sóc dùng kỹ năng Làm Từ Thiện nhắm vào elaina.
+17:15:57 [v12] elaina mất 1 thùng (làm từ thiện).
+17:15:59 [v13] Sang vòng 13.
+17:15:59 [v13] Lượt của elaina.
+17:16:00 [v13] elaina dùng lá Ống Nhòm.
+17:16:02 [v13] Lá trên cùng chồng vật phẩm: Quà Tặng.
+17:16:14 [v13] elaina đổ ra 3.
+17:16:26 [v13] elaina đá Máy Bé Sóc sang ô bên cạnh.
+17:16:26 [v13] elaina lấy 1 thùng của Máy Bé Sóc.
+17:16:28 [v13] Máy Bé Sóc bỏ lá Đóng Cửa.
+17:16:28 [v13] elaina nghỉ chân, kỹ năng đã hồi.
+17:16:36 [v13] Lượt của Máy Bé Sóc.
+17:16:37 [v13] Máy Bé Sóc đổ ra 4.
+17:16:43 [v13] Máy Bé Sóc lấy 1 thùng ở sạp Nón Lá.
+17:16:46 [v14] Sang vòng 14.
+17:16:46 [v14] Lượt của elaina.
+17:16:52 [v14] elaina dùng kỹ năng Có Qua Có Lại nhắm vào Máy Bé Sóc.
+17:16:52 [v14] elaina tặng Máy Bé Sóc 1 lá, nhận lại 2 lá.
+17:16:55 [v14] elaina bỏ lá Áo Mưa.
+17:16:57 [v14] elaina đổ ra 4.
+17:17:02 [v14] elaina dùng lá Giày Gió.
+17:17:03 [v14] Đi thêm 2 bước.
+17:17:07 [v14] elaina lấy 1 thùng ở sạp Áo Phao.
+17:17:13 [v14] Lượt của Máy Bé Sóc.
+17:17:17 [v14] Máy Bé Sóc đổ ra 5.
+17:17:27 [v14] Máy Bé Sóc nghỉ chân, kỹ năng đã hồi.
+17:17:30 [v14] Máy Bé Sóc dùng kỹ năng Làm Từ Thiện nhắm vào elaina.
+17:17:30 [v14] elaina mất 1 thùng (làm từ thiện).
+17:17:31 [v15] Sang vòng 15.
+17:17:31 [v15] Lượt của elaina.
+17:17:32 [v15] elaina đổ ra 5.
+17:17:39 [v15] elaina lấy 1 thùng ở sạp Mực Nướng.
+17:17:40 [v15] Lượt của Máy Bé Sóc.
+17:17:43 [v15] Máy Bé Sóc bỏ lá Rào Đường.
+17:17:45 [v15] Máy Bé Sóc đổ ra 4.
+17:17:59 [v16] Sang vòng 16.
+17:17:59 [v16] Lượt của elaina.
+17:18:01 [v16] elaina bỏ lá Áo Mưa.
+17:18:03 [v16] elaina dùng lá Vỏ Chuối nhắm vào Máy Bé Sóc.
+17:18:05 [v16] Máy Bé Sóc trượt ngã, mất lá Quà Tặng.
+17:18:06 [v16] elaina đổ ra 3.
+17:18:11 [v16] elaina dùng lá Xí Ngầu Số 2.
+17:18:12 [v16] Xí ngầu đổi thành 2.
+17:18:13 [v16] elaina lấy 1 thùng ở sạp Nến.
+17:18:17 [v16] Lượt của Máy Bé Sóc.
+17:18:18 [v16] Máy Bé Sóc đổ ra 1.
+17:18:20 [v16] Máy Bé Sóc lấy 1 thùng ở sạp Chè.
+17:18:22 [v17] Sang vòng 17.
+17:18:22 [v17] Lượt của elaina.
+17:18:23 [v17] elaina đổ ra 6.
+17:18:27 [v17] elaina lấy 1 thùng ở sạp Xôi Gấc.
+17:18:30 [v17] Lượt của Máy Bé Sóc.
+17:18:33 [v17] Máy Bé Sóc bỏ lá Giấy Ra Lều.
+17:18:36 [v17] Máy Bé Sóc dùng lá Giành Hàng nhắm vào elaina.

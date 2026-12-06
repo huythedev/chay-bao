@@ -1,0 +1,426 @@
+// Server Chạy Bão: phục vụ trang + đồng bộ ván chơi giữa nhiều máy (LAN / Tailscale).
+// Chạy: node server.mjs   (cổng mặc định 5231, đổi bằng biến PORT)
+import http from 'node:http';
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import os from 'node:os';
+import { execFile } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as G from './game.js';
+import { makeAccounts } from './accounts.mjs';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const PORT = +process.env.PORT || 5231;
+// lỗi bất ngờ: ghi ra server-errors.log rồi chạy tiếp, để ván không bị cắt ngang
+const ERRLOG = path.join(DIR, 'server-errors.log');
+const logErr = (kind, e) => { try { fs.appendFileSync(ERRLOG, `[${new Date().toISOString()}] ${kind}: ${e && e.stack || e}
+`); } catch (x) {} console.error(kind, e); };
+process.on('uncaughtException', e => logErr('uncaughtException', e));
+process.on('unhandledRejection', e => logErr('unhandledRejection', e));
+const rooms = new Map();
+const ACC = makeAccounts(process.env.ACCOUNTS || path.join(DIR, 'accounts.json'), (process.env.ADMINS || 'elaina').split(',').map(x => x.trim().toLowerCase()));
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+
+// Tailscale Funnel: nếu đang mở công khai cổng của game thì đưa link https lên đầu danh sách mời
+let funnelUrl = null;
+const TS = process.platform === 'win32' && fs.existsSync('C:\\Program Files\\Tailscale\\tailscale.exe') ? 'C:\\Program Files\\Tailscale\\tailscale.exe' : 'tailscale';
+function checkFunnel() {
+  execFile(TS, ['serve', 'status', '--json'], { timeout: 5000, windowsHide: true }, (err, out) => {
+    let url = null;
+    try {
+      const c = JSON.parse(out || '{}');
+      for (const [hp, on] of Object.entries(c.AllowFunnel || {})) {
+        if (!on) continue;
+        const hs = Object.values((c.Web || {})[hp]?.Handlers || {});
+        if (hs.some(h => new RegExp(`:${PORT}(/|$)`).test(h.Proxy || ''))) { const [h, p] = hp.split(':'); url = `https://${h}${p === '443' ? '' : ':' + p}`; }
+      }
+    } catch (e) {}
+    url = err ? null : url;
+    if (url !== funnelUrl) console.log(url ? `  Link công khai (Funnel):  ${url}` : '  Funnel đã tắt.');
+    funnelUrl = url;
+  });
+}
+checkFunnel(); setInterval(checkFunnel, 15000).unref();
+
+function addrs() {
+  const out = funnelUrl ? [{ name: 'funnel', url: funnelUrl, funnel: true }] : [];
+  for (const [name, list] of Object.entries(os.networkInterfaces()))
+    for (const a of list || []) if (a.family === 'IPv4' && !a.internal) out.push({ name, url: `http://${a.address}:${PORT}`, ts: a.address.startsWith('100.') });
+  const rank = a => a.funnel ? 2 : a.ts ? 1 : 0;
+  return out.sort((a, b) => rank(b) - rank(a));
+}
+// lưu phòng ra đĩa để tắt/mở lại server (hoặc máy ngủ) vẫn chơi tiếp được
+const SAVE = process.env.SAVE || path.join(DIR, 'rooms.json');
+let saveT = null;
+function saveSoon() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const out = [...rooms.values()].filter(r => r.seats.length).map(r => ({ code: r.code, host: r.host, seats: r.seats, teams: r.teams, S: r.S, at: r.at || Date.now() }));
+    fs.writeFile(SAVE + '.tmp', JSON.stringify(out), e => { if (!e) fs.rename(SAVE + '.tmp', SAVE, () => {}); });
+  }, 800);
+}
+try {
+  const week = Date.now() - 7 * 864e5;
+  for (const x of JSON.parse(fs.readFileSync(SAVE, 'utf8'))) if ((x.at || 0) > week)
+  { if (x.S && x.S.st?.length !== G.STALLS.length) x.S = null; // ván của bản đồ cũ: về sảnh chờ
+    if (x.S?.win) x.S.win.dl = Date.now() + G.WIN_MS; // cho mọi người đủ thời gian vào lại
+    if (x.S?.tdl) x.S.tdl = Date.now() + G.TURN_MS;
+    rooms.set(x.code, { ...x, clients: new Map(), watch: new Map(), timer: null, lastMv: 0 }); }
+  if (rooms.size) console.log(`Đã nạp lại ${rooms.size} phòng từ rooms.json.`);
+} catch (e) { if (e.code !== 'ENOENT') console.error('Không đọc được rooms.json:', e.message); }
+
+function getRoom(code) {
+  let r = rooms.get(code);
+  if (!r) { r = { code, host: null, seats: [], teams: false, S: null, clients: new Map(), watch: new Map(), timer: null, lastMv: 0 }; rooms.set(code, r); }
+  return r;
+}
+const rk = s => { const u = s && s.acc && ACC.get(s.acc); return u ? { acc: 1, rt: u.rating, gm: u.games } : {}; };
+const banOf = (r, cid, ak, name) => { const now = Date.now(); r.ban = (r.ban || []).filter(b => b.until > now); return r.ban.find(b => b.cid === cid || (ak && b.acc === ak) || (!b.acc && b.name === ACC.key(name))); };
+const online = (r, cid) => !!cid && (r.clients.get(cid)?.size > 0);
+const seatOf = (r, cid) => r.seats.findIndex(s => s.cid === cid);
+const playerOf = (r, si) => r.S ? r.S.players.findIndex(p => p.oi === si) : -1;
+const watchers = r => [...r.watch].filter(([c]) => online(r, c) && seatOf(r, c) < 0).map(([, w]) => ({ name: w.name, wid: w.wid }));
+const hostName = r => (r.seats.find(s => s.cid === r.host) || r.watch.get(r.host) || {}).name || '';
+// sảnh: các phòng còn người online hoặc vừa chơi trong 6 giờ qua
+function roomList() {
+  const now = Date.now();
+  return [...rooms.values()]
+    .filter(r => r.seats.length && ([...r.clients.keys()].some(c => online(r, c)) || now - (r.at || 0) < 6 * 3600e3))
+    .map(r => ({ code: r.code, host: hostName(r), playing: !!(r.S && !r.S.over), over: !!r.S?.over, round: r.S?.round || 0,
+      seats: r.seats.map(s => ({ name: s.name, look: s.look, bot: s.bot, online: s.bot || online(r, s.cid), ...rk(s) })),
+      watching: watchers(r).length, live: [...r.clients.keys()].filter(c => online(r, c)).length, at: r.at || 0 }))
+    .sort((a, b) => (b.live > 0) - (a.live > 0) || b.at - a.at).slice(0, 30);
+}
+
+function view(r, cid) {
+  const si = seatOf(r, cid), pi = playerOf(r, si);
+  return {
+    code: r.code, you: si, pi, host: r.host === cid, teams: r.teams, addrs: addrs(),
+    seats: r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team, online: s.bot || online(r, s.cid), ...rk(s) })),
+    watchers: watchers(r), hostName: hostName(r),
+    S: r.S ? G.viewFor(r.S, pi) : null, opt: r.S && pi >= 0 ? G.options(r.S, pi) : null, now: Date.now() };
+}
+function send(res, obj) { res.write(`data: ${JSON.stringify(obj)}\n\n`); }
+// hết ván: tính điểm rank cho các ghế có tài khoản (cần ít nhất 2 tài khoản khác nhau)
+function rateGame(r) {
+  const S = r.S; if (!S || !S.over || S.over.win == null || S.rated) return;
+  const sc = G.scores(S), win = S.players[S.over.win];
+  const rs = [];
+  S.players.forEach(p => {
+    const seat = r.seats[p.oi]; if (!seat || !seat.acc) return;
+    let s;
+    if (S.over.final) s = p.i === S.over.win ? 1e6 : p.out ? (p.pre || 0) : 1e5;
+    else if (S.teams) s = p.out ? -1 : sc.get(p.team) ?? 0;
+    else s = p.out ? -1 : p.cr;
+    rs.push({ k: seat.acc, s, team: !S.over.final && S.teams ? p.team : 0 });
+  });
+  S.rated = ACC.rate(rs, r.code);
+  if (S.rated.length) console.log(`Phòng ${r.code}: tính rank`, S.rated.map(x => `${x.name} ${x.old}→${x.nw}`).join(', '));
+}
+// nhật ký đầy đủ từng ván (S.log trong ván chỉ giữ 150 dòng): logs/<phòng>-<giờ bắt đầu>.txt, để tra lỗi sau ván
+const LOGDIR = path.join(DIR, 'logs');
+function tapLog(r) {
+  const S = r.S; if (!S || !S.log) return;
+  try {
+    if (r.logS !== S) { r.logS = S; r.logN = Math.max(0, (S.logN || 0) - S.log.length); fs.mkdirSync(LOGDIR, { recursive: true });
+      r.logFile = path.join(LOGDIR, `${r.code}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.txt`);
+      fs.appendFileSync(r.logFile, `# Phòng ${r.code}, ${S.players.map(p => p.name + ' (' + (G.SKILLS[p.sk] || {}).n + ')').join(', ')}\n`); }
+    const n = Math.min((S.logN || 0) - r.logN, S.log.length); if (n <= 0) return;
+    const t = new Date().toTimeString().slice(0, 8);
+    fs.appendFileSync(r.logFile, S.log.slice(0, n).reverse().map(l => `${t} [v${S.round}] ${l}\n`).join(''));
+    r.logN = S.logN;
+  } catch (e) { logErr('tapLog', e); }
+}
+// ---------- ghi lại từng ván để xem lại (history/<id>.ndjson, xong ván thì nén .gz) ----------
+// dòng 1: thông tin ván; mỗi dòng sau: { t, d: các khoá của S đổi so với lần trước, x: khoá bị xoá, L: dòng nhật ký mới }
+// mảng đổi ít phần tử thì chỉ ghi phần tử đổi: { $p: { chỉ số: giá trị }, n: độ dài mới }
+const HISTDIR = path.resolve(DIR, process.env.HISTDIR || 'history');
+const recPath = id => path.join(HISTDIR, id + '.ndjson');
+let HIST = []; try { HIST = JSON.parse(fs.readFileSync(path.join(HISTDIR, 'index.json'), 'utf8')); } catch (e) {}
+let histT = null;
+function saveHist() {
+  clearTimeout(histT);
+  histT = setTimeout(() => { try { fs.mkdirSync(HISTDIR, { recursive: true }); const f = path.join(HISTDIR, 'index.json'); fs.writeFile(f + '.tmp', JSON.stringify(HIST.slice(0, 400)), e => { if (!e) fs.rename(f + '.tmp', f, () => {}); }); } catch (e) { logErr('saveHist', e); } }, 1000);
+}
+function histMeta(r, S, h) {
+  Object.assign(h, { code: r.code, end: Date.now(), round: S.round, teams: !!S.teams, frames: r.recF || h.frames || 0,
+    players: S.players.map((p, i) => ({ name: p.name, look: p.look, sk: p.sk, cr: p.cr, team: p.team, bot: !!p.bot, out: !!p.out, acc: !!(r.seats[p.oi] || {}).acc })),
+    over: S.over ? (S.over.win != null ? { win: S.over.win, team: S.over.team || null, final: !!S.over.final } : S.over.tie ? { tie: S.over.tie } : null) : null });
+  return h;
+}
+function rec(r) {
+  const S = r.S;
+  if (r.recS && r.recS !== S) recFinish(r);
+  if (!S) return;
+  try {
+    if (r.recS !== S) {
+      r.recS = S; r.recPrev = {}; fs.mkdirSync(HISTDIR, { recursive: true });
+      const resume = !!S.recId && fs.existsSync(recPath(S.recId));
+      if (!resume) {
+        S.recId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        fs.writeFileSync(recPath(S.recId), JSON.stringify({ v: 1, id: S.recId, code: r.code, start: Date.now() }) + '\n');
+        HIST.unshift({ id: S.recId, start: Date.now() });
+      }
+      r.recN = resume ? (S.logN || 0) : Math.max(0, (S.logN || 0) - S.log.length);
+      r.recF = (HIST.find(h => h.id === S.recId) || {}).frames || 0;
+    }
+    const prev = r.recPrev, d = {}, cur = {}; let any = false;
+    for (const k of Object.keys(S)) {
+      if (k === 'log' || k === 'logN') continue;
+      const v = S[k];
+      if (Array.isArray(v)) {
+        const el = v.map(x => JSON.stringify(x)); cur[k] = el;
+        const o = prev[k];
+        if (Array.isArray(o) && o.length === el.length && o.every((x, i) => x === el[i])) continue;
+        any = true;
+        if (Array.isArray(o)) { const ch = {}; let c = 0; el.forEach((x, i) => { if (x !== o[i]) { ch[i] = v[i]; c++; } }); if (c * 2 <= el.length) { d[k] = { $p: ch, n: el.length }; continue; } }
+        d[k] = v;
+      } else {
+        const j = JSON.stringify(v); cur[k] = j;
+        if (prev[k] === j) continue; any = true; d[k] = v;
+      }
+    }
+    const gone = Object.keys(prev).filter(k => !(k in cur)); if (gone.length) any = true;
+    const n = Math.min((S.logN || 0) - r.recN, S.log.length), L = n > 0 ? S.log.slice(0, n).reverse() : [];
+    r.recPrev = cur;
+    if (!any && !L.length) return;
+    r.recN = S.logN || 0; r.recF = (r.recF || 0) + 1;
+    const f = { t: Date.now(), d }; if (gone.length) f.x = gone; if (L.length) f.L = L;
+    fs.appendFileSync(recPath(S.recId), JSON.stringify(f) + '\n');
+    const h = HIST.find(x => x.id === S.recId); if (h) { histMeta(r, S, h); saveHist(); }
+  } catch (e) { logErr('rec', e); }
+}
+function recFinish(r) {
+  const S = r.recS; r.recS = null; r.recPrev = null; if (!S || !S.recId) return;
+  const id = S.recId, h = HIST.find(x => x.id === id), f = recPath(id);
+  try {
+    if (h && (r.recF || 0) < 15 && !h.over) { HIST = HIST.filter(x => x !== h); fs.rmSync(f, { force: true }); saveHist(); return; } // ván thử vài bước rồi bỏ: không giữ
+    if (h) { h.done = true; h.end = Date.now(); saveHist(); }
+    if (fs.existsSync(f)) fs.writeFile(f + '.gz', zlib.gzipSync(fs.readFileSync(f)), e => { if (!e) fs.rm(f, () => {}); });
+  } catch (e) { logErr('recFinish', e); }
+}
+// đóng hẳn một phòng (tài khoản quản lý xoá bàn)
+function closeRoom(r, msg) {
+  clearTimeout(r.timer); r.timer = null;
+  if (r.S) { rec(r); r.S = null; } recFinish(r);
+  for (const [, set] of r.clients) for (const res of set) { try { send(res, { kicked: msg }); res.end(); } catch (e) {} }
+  r.clients.clear(); rooms.delete(r.code); saveSoon();
+}
+function broadcast(r) {
+  if (!rooms.has(r.code) || rooms.get(r.code) !== r) return;
+  rec(r);
+  tapLog(r);
+  rateGame(r);
+  for (const [cid, set] of r.clients) { const v = view(r, cid); for (const res of set) send(res, v); }
+  r.at = Date.now(); saveSoon();
+  schedule(r);
+}
+function schedule(r) {
+  clearTimeout(r.timer); r.timer = null;
+  const S = r.S; if (!S || S.over) return;
+  let delay = null, fn = null;
+  if (S.win) { delay = Math.max(50, S.win.dl - Date.now() + 30); fn = () => G.tickTime(S, Date.now()); }
+  const hl = S.hold ? Math.max(50, S.hold - Date.now() + 30) : 0; // chờ người khác dùng bài sau khi đổ
+  if (S.tdl && !S.win) { const tl = Math.max(50, S.tdl - Date.now() + 30); if (delay === null || tl < delay) { delay = tl; fn = () => G.tickTime(S, Date.now()); } } // hết 30 giây: máy làm thay
+  if (hl && (delay === null || hl < delay)) { delay = hl; fn = () => G.tickTime(S, Date.now()); }
+  if (G.pendingBot(S) && !(hl && !S.choice && !S.win)) {
+    let d = S.choice || S.win ? G.PACE.quick : G.PACE.act;
+    if (S.mv.k !== r.lastMv) { d += S.mv.path.length * G.PACE.step; r.lastMv = S.mv.k; }
+    if (delay === null || d < delay) { delay = d; fn = () => G.botStep(S); }
+  }
+  if (fn) r.timer = setTimeout(() => { try { if (fn()) broadcast(r); else schedule(r); } catch (e) { logErr('timer ' + r.code, e); } }, delay);
+}
+
+function api(body) {
+  const { op, cid } = body;
+  if (op === 'rooms') return { ok: 1, rooms: roomList(), top: ACC.top(30) };
+  if (op === 'register') return ACC.register(body.user, body.pass);
+  if (op === 'login') return ACC.login(body.user, body.pass);
+  if (op === 'logout') return ACC.logout(body.token);
+  if (op === 'chpass') return ACC.chpass(body.token, body.old, body.pass);
+  if (op === 'me') { const u = ACC.byToken(body.token); return u ? { ok: 1, me: ACC.pub(u) } : { err: 'Phiên đăng nhập đã hết, đăng nhập lại nhé.', relog: 1 }; }
+  if (op === 'history') return { ok: 1, list: HIST.filter(h => h.over || h.done).slice(0, 150) };
+  if (op === 'delRoom') { // tài khoản quản lý (mặc định: elaina) xoá bàn
+    const u = ACC.byToken(body.token); if (!ACC.isAdmin(u)) return { err: 'Chỉ tài khoản quản lý mới xoá được bàn.' };
+    const r = rooms.get(G.roomCode(body.code)); if (!r) return { err: 'Không thấy phòng này.' };
+    closeRoom(r, `Phòng ${r.code} đã bị ${u.name} xoá.`); return { ok: 1 };
+  }
+  const code = G.roomCode(body.room);
+  if (!code || !cid) return { err: 'Thiếu mã phòng.' };
+  const r = getRoom(code);
+  const si = seatOf(r, cid), isHost = r.host === cid;
+  const cleanName = n => String(n || '').trim().slice(0, 16) || 'Người chơi';
+  switch (op) {
+    case 'hello': {
+      const u = ACC.byToken(body.token), ak = u ? ACC.keyOf(u) : null;
+      const name = u ? u.name : cleanName(body.name);
+      const ban = banOf(r, cid, ak, name);
+      if (ban) return { err: `Bạn đã bị chủ phòng mời ra khỏi phòng ${r.code}. Thử lại sau ${Math.ceil((ban.until - Date.now()) / 60000)} phút.`, banned: 1 };
+      if (!u && ACC.taken(name) && !(si >= 0 && !r.seats[si].acc)) return { err: `Tên "${name}" đã có tài khoản. Đăng nhập, hoặc chọn tên khác.` };
+      if (!r.host || !r.seats.some(s => s.cid === r.host)) r.host = cid;
+      if (si >= 0) { // đã ngồi: gắn tài khoản nếu đúng tên
+        const s = r.seats[si];
+        if (u && !s.acc && ACC.key(s.name) === ak) s.acc = ak;
+        r.watch.delete(cid); return { ok: 1 };
+      }
+      const watchAs = () => { const w = r.watch.get(cid); r.watch.set(cid, { name, acc: ak, wid: w?.wid || Math.random().toString(36).slice(2, 9) }); return { ok: 1, spectator: 1 }; };
+      // có tài khoản: lấy lại đúng ghế của mình (kể cả đang mở ở máy khác)
+      const mine = u ? r.seats.findIndex(s => s.acc === ak && (!s.bot || r.S)) : -1;
+      if (mine >= 0) {
+        const s = r.seats[mine]; if (r.host === s.cid) r.host = cid;
+        s.cid = cid; r.watch.delete(cid);
+        if (s.bot && r.S) { s.bot = false; s.left = 0; const p = r.S.players[playerOf(r, mine)]; if (p) { p.bot = false; r.S.log.unshift(`${s.name} vào chơi lại.`); } }
+        if (!r.seats.some(x => x.cid === r.host)) r.host = cid;
+        return { ok: 1 };
+      }
+      if (r.S) { // đang chơi: nhận lại ghế cùng tên đang offline (ghế có tài khoản thì phải đăng nhập)
+        const j = r.seats.findIndex(s => (!s.bot || s.left) && ACC.key(s.name) === ACC.key(name) && !online(r, s.cid) && (!s.acc || s.acc === ak));
+        if (j >= 0) {
+          const s = r.seats[j]; s.cid = cid; if (u) s.acc = ak; r.watch.delete(cid);
+          if (s.left) { s.left = 0; s.bot = false; const p = r.S.players[playerOf(r, j)]; if (p) { p.bot = false; r.S.log.unshift(`${s.name} vào chơi lại.`); } } if (!r.seats.some(s => s.cid === r.host)) r.host = cid; return { ok: 1 }; }
+        return watchAs();
+      }
+      if (r.seats.length >= 6) return watchAs();
+      const look = G.LK.find(k => !r.seats.some(s => s.look === k));
+      let nm = name, k = 2; while (r.seats.some(x => ACC.key(x.name) === ACC.key(nm))) nm = name.slice(0, 13) + ' ' + k++;
+      r.seats.push({ cid, name: nm, acc: ak, look, sk: '', bot: false, team: 1 + (r.seats.length % 2) });
+      return { ok: 1 };
+    }
+    case 'seat': {
+      if (r.S || si < 0) return { err: 'Không đổi được lúc này.' };
+      const s = r.seats[body.i != null && isHost ? +body.i : si]; if (!s) return { err: 'Không có ghế này.' };
+      if (body.name != null && !s.acc) { const n = cleanName(body.name); if (ACC.taken(n)) return { err: 'Tên này đã có tài khoản.' }; s.name = n; }
+      if (body.look && G.LOOKS[body.look]) { if (r.seats.some(x => x !== s && x.look === body.look)) return { err: 'Nhân vật này đã có người chọn.' }; s.look = body.look; }
+      if (body.sk != null) { if (body.sk && !G.SKILLS[body.sk]) return { err: 'Kỹ năng không hợp lệ.' }; if (body.sk && r.seats.some(x => x !== s && x.sk === body.sk)) return { err: 'Kỹ năng này đã có người chọn.' }; s.sk = body.sk; }
+      if (body.team != null) s.team = Math.max(1, Math.min(3, +body.team || 1));
+      return { ok: 1 };
+    }
+    case 'addbot': {
+      if (!isHost || r.S) return { err: 'Chỉ chủ phòng thêm được máy.' };
+      if (r.seats.length >= 6) return { err: 'Phòng đã đủ 6 người.' };
+      const look = G.LK.find(k => !r.seats.some(s => s.look === k));
+      r.seats.push({ cid: null, name: 'Máy ' + G.LOOKS[look].n, look, sk: '', bot: true, team: 1 + (r.seats.length % 2) });
+      return { ok: 1 };
+    }
+    case 'remove': {
+      if (!isHost || r.S) return { err: 'Chỉ chủ phòng xoá được ghế.' };
+      const i = +body.i; if (!r.seats[i] || r.seats[i].cid === cid) return { err: 'Không xoá được.' };
+      r.seats.splice(i, 1); return { ok: 1 };
+    }
+    case 'teams': { if (!isHost || r.S) return { err: 'Chỉ chủ phòng đổi được.' }; r.teams = !!body.on; return { ok: 1 }; }
+    case 'start': {
+      if (!isHost || r.S) return { err: 'Chỉ chủ phòng bắt đầu được.' };
+      if (r.seats.length < 2) return { err: 'Cần ít nhất 2 người chơi.' };
+      if (r.teams) { const t = {}; r.seats.forEach(s => t[s.team] = (t[s.team] || 0) + 1); const v = Object.values(t); if (v.length < 2 || v.some(x => x !== v[0])) return { err: 'Chơi đội: cần ít nhất 2 đội, số người mỗi đội bằng nhau.' }; }
+      r.S = G.newGame(r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team })), r.teams);
+      r.lastMv = 0; return { ok: 1 };
+    }
+    case 'act': {
+      if (!r.S) return { err: 'Ván chưa bắt đầu.' };
+      if (body.a?.t === 'final' && !isHost) return { err: 'Chủ phòng bắt đầu chung kết.' };
+      const pi = playerOf(r, si); if (pi < 0) return { err: 'Bạn đang xem, không chơi trong ván này.' };
+      return G.act(r.S, pi, body.a || {}) ? { ok: 1 } : { err: 'Chưa làm được việc này lúc này.' };
+    }
+    case 'botify': {
+      if (!isHost || !r.S) return { err: 'Chỉ chủ phòng làm được.' };
+      const s = r.seats[+body.i]; if (!s || s.cid === cid) return { err: 'Không có ghế này.' };
+      s.bot = !s.bot; s.left = 0; const p = r.S.players[playerOf(r, +body.i)]; if (p) p.bot = s.bot;
+      return { ok: 1 };
+    }
+    case 'giveSeat': { // chủ phòng cho một người đang xem vào thay ghế máy (hoặc ghế người đã rời)
+      if (!isHost) return { err: 'Chỉ chủ phòng làm được.' };
+      const s = r.seats[+body.i]; if (!s || s.cid === r.host) return { err: 'Không có ghế này.' };
+      if (!s.bot && online(r, s.cid)) return { err: 'Ghế này đang có người chơi.' };
+      const e = [...r.watch].find(([c, w]) => w.wid === body.wid && online(r, c)); if (!e) return { err: 'Người này đã rời phòng.' };
+      const [wc, w] = e; let name = w.name, k = 2;
+      while (r.seats.some(x => x !== s && x.name === name)) name = w.name + ' ' + k++;
+      const old = s.name; Object.assign(s, { cid: wc, bot: false, left: 0, name, acc: w.acc || null }); r.watch.delete(wc);
+      const p = r.S && r.S.players[playerOf(r, +body.i)];
+      if (p) { p.bot = false; p.name = name; r.S.log.unshift(`${name} vào chơi thay ${old}.`); }
+      return { ok: 1 };
+    }
+    case 'kick': { // chủ phòng mời một người (đang ngồi hoặc đang xem) ra khỏi phòng; 15 phút không vào lại được
+      if (!isHost) return { err: 'Chỉ chủ phòng làm được.' };
+      let kc = null, kname = '', kacc = null;
+      if (body.wid) {
+        const e = [...r.watch].find(([, w]) => w.wid === body.wid); if (!e) return { err: 'Người này đã rời phòng.' };
+        [kc] = e; kname = e[1].name; kacc = e[1].acc || null; r.watch.delete(kc);
+      } else {
+        const i = +body.i, st = r.seats[i]; if (!st || st.bot || st.cid === cid) return { err: 'Không mời ra được ghế này.' };
+        kc = st.cid; kname = st.name; kacc = st.acc || null;
+        if (!r.S) r.seats.splice(i, 1);
+        else { const p = r.S.players[playerOf(r, i)]; Object.assign(st, { bot: true, cid: null, left: 0 }); if (p) { p.bot = true; if (!r.S.over) r.S.log.unshift(`${st.name} bị chủ phòng mời ra, máy chơi thay.`); } }
+      }
+      (r.ban ||= []).push({ cid: kc, acc: kacc, name: ACC.key(kname), until: Date.now() + 15 * 60e3 });
+      // báo cho máy của người đó rồi ngắt kết nối
+      const set = kc && r.clients.get(kc);
+      if (set) { for (const res of set) { try { send(res, { kicked: `Chủ phòng ${hostName(r)} đã mời bạn ra khỏi phòng ${r.code}.` }); res.end(); } catch (e) {} } r.clients.delete(kc); }
+      return { ok: 1 };
+    }
+    case 'leave': { // rời phòng: ở phòng chờ thì bỏ ghế; đang chơi thì máy chơi thay
+      r.watch.delete(cid);
+      if (si >= 0) {
+        if (!r.S) r.seats.splice(si, 1);
+        else { const s = r.seats[si], p = r.S.players[playerOf(r, si)]; s.bot = true; s.left = 1; s.cid = null; if (p) { p.bot = true; if (!r.S.over) r.S.log.unshift(`${s.name} rời phòng, máy chơi thay.`); } }
+      }
+      if (isHost) { const nx = r.seats.find(s => !s.bot && s.cid && online(r, s.cid)) || r.seats.find(s => !s.bot && s.cid); r.host = nx ? nx.cid : null; }
+      return { ok: 1 };
+    }
+    case 'lobby': { if (!isHost) return { err: 'Chỉ chủ phòng làm được.' }; r.S = null; return { ok: 1 }; }
+  }
+  return { err: 'Lệnh không hợp lệ.' };
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+  if (req.method === 'GET' && FILES[url.pathname]) {
+    const f = path.join(DIR, FILES[url.pathname]);
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)], 'Cache-Control': 'no-cache' });
+    return fs.createReadStream(f).pipe(res);
+  }
+  if (req.method === 'GET' && url.pathname.startsWith('/history/')) { // xem lại ván đã xong
+    const id = url.pathname.slice(9).replace(/[^a-z0-9]/g, ''), h = HIST.find(x => x.id === id);
+    if (!h || !(h.over || h.done)) { res.writeHead(404); return res.end(); }
+    const gz = recPath(id) + '.gz', gzOk = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    if (fs.existsSync(gz)) {
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'max-age=3600', ...(gzOk ? { 'Content-Encoding': 'gzip' } : {}) });
+      return gzOk ? fs.createReadStream(gz).pipe(res) : fs.createReadStream(gz).pipe(zlib.createGunzip()).pipe(res);
+    }
+    if (!fs.existsSync(recPath(id))) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return fs.createReadStream(recPath(id)).pipe(res);
+  }
+  if (req.method === 'GET' && url.pathname === '/events') {
+    const code = G.roomCode(url.searchParams.get('room')), cid = url.searchParams.get('cid') || '';
+    if (!rooms.has(code)) { res.writeHead(404); return res.end(); }
+    const r = rooms.get(code);
+    if (banOf(r, cid, null, '')) { res.writeHead(403); return res.end(); } // đã bị mời ra
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.write('retry: 2000\n\n');
+    if (!r.clients.has(cid)) r.clients.set(cid, new Set());
+    r.clients.get(cid).add(res);
+    broadcast(r);
+    const hb = setInterval(() => res.write(': ping\n\n'), 20000);
+    req.on('close', () => { clearInterval(hb); r.clients.get(cid)?.delete(res); broadcast(r); });
+    return;
+  }
+  if (req.method === 'POST' && url.pathname === '/api') {
+    let data = '';
+    req.on('data', c => { data += c; if (data.length > 1e5) req.destroy(); });
+    req.on('end', () => {
+      let out;
+      try { const body = JSON.parse(data || '{}'); out = api(body); const r = rooms.get(G.roomCode(body.room)); if (r && out.ok && body.op !== 'delRoom') broadcast(r); }
+      catch (e) { logErr('api', e); out = { err: 'Lỗi server: ' + e.message }; }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(out));
+    });
+    return;
+  }
+  res.writeHead(404); res.end('Không có');
+});
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Chạy Bão đang chạy ở cổng ${PORT}.`);
+  console.log(`  Trên máy này:  http://localhost:${PORT}`);
+  for (const a of addrs()) console.log(`  ${a.ts ? 'Tailscale' : 'Mạng LAN'} (${a.name}):  ${a.url}`);
+});

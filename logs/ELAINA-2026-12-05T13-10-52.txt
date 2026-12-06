@@ -1,0 +1,86 @@
+# Phòng ELAINA, elaina (Thu Hộ), QuocSensei (Hưởng Ké)
+20:10:52 [v1] Đổ chọn người đi đầu: elaina 4, QuocSensei 5. QuocSensei đi trước.
+20:10:52 [v1] Thứ tự lượt: QuocSensei → elaina.
+20:10:52 [v1] Lượt của QuocSensei.
+20:11:13 [v1] QuocSensei đổ ra 2.
+20:11:23 [v1] QuocSensei dùng lá Giày Gió.
+20:11:29 [v1] Đi thêm 2 bước.
+20:11:32 [v1] QuocSensei nhặt được 1 vật phẩm.
+20:11:37 [v1] Lượt của elaina.
+20:11:43 [v1] elaina dùng lá Tay Nhanh nhắm vào QuocSensei.
+20:11:43 [v1] elaina lấy 1 vật phẩm của QuocSensei.
+20:11:48 [v1] elaina đổ ra 2.
+20:11:55 [v1] elaina nhặt được 1 vật phẩm.
+20:12:16 [v2] Sang vòng 2.
+20:12:16 [v2] Lượt của QuocSensei.
+20:12:25 [v2] QuocSensei đổ ra 4.
+20:12:52 [v2] QuocSensei đi phà tới Bến Cầu Tre.
+20:13:05 [v2] Lượt của elaina.
+20:13:13 [v2] elaina dùng lá Khoá Chân nhắm vào QuocSensei.
+20:13:13 [v2] QuocSensei sẽ không được di chuyển ở lượt tới.
+20:13:16 [v2] elaina đổ ra 4.
+20:13:19 [v2] QuocSensei dùng lá Còi Báo Động.
+20:13:24 [v2] Còi báo động! Mọi người chạy vào Lều.
+20:13:24 [v2] elaina bị đưa vào Lều Trú Ẩn.
+20:13:24 [v2] QuocSensei bị đưa vào Lều Trú Ẩn.
+20:13:29 [v2] elaina dùng lá Giấy Ra Lều.
+20:13:29 [v2] elaina ra khỏi Lều.
+20:13:31 [v3] Sang vòng 3.
+20:13:31 [v3] Lượt của QuocSensei.
+20:13:31 [v3] QuocSensei lượt này không được di chuyển.
+20:13:35 [v3] QuocSensei dùng lá Quà Tặng.
+20:13:40 [v3] elaina dùng lá Kệ Đi.
+20:13:40 [v3] Lá Quà Tặng bị huỷ.
+20:13:40 [v3] Quà Tặng không có tác dụng.
+20:13:49 [v3] Lượt của elaina.
+20:13:52 [v3] elaina đổ ra 5.
+20:14:01 [v4] Sang vòng 4.
+20:14:01 [v4] Lượt của QuocSensei.
+20:14:04 [v4] QuocSensei đổ để thoát Lều: ra 1.
+20:14:11 [v4] QuocSensei ra 1, vẫn kẹt trong Lều (lần 1/2).
+20:14:13 [v4] QuocSensei đổ để thoát Lều: ra 5.
+20:14:19 [v4] QuocSensei đổ ra 5, thoát khỏi Lều!
+20:14:19 [v4] QuocSensei ra khỏi Lều.
+20:14:21 [v4] QuocSensei đổ ra 5.
+20:14:24 [v4] elaina dùng lá Rào Đường nhắm vào QuocSensei.
+20:14:24 [v4] elaina sẽ chọn đường cho QuocSensei.
+20:14:31 [v4] QuocSensei chưa có thùng để mất.
+20:14:38 [v4] Lượt của elaina.
+20:14:39 [v4] elaina đổ ra 1.
+20:14:47 [v4] elaina lấy 1 thùng ở sạp Ô Dù.
+20:14:50 [v4] QuocSensei dùng kỹ năng Hưởng Ké.
+20:14:50 [v4] QuocSensei hưởng ké 2 thùng ở sạp Ô Dù.
+20:15:20 [v5] elaina hết giờ, máy làm thay.
+20:15:20 [v5] Sang vòng 5.
+20:15:20 [v5] Lượt của QuocSensei.
+20:15:22 [v5] QuocSensei đổ ra 1.
+20:15:24 [v5] QuocSensei lấy 1 thùng ở sạp Áo Phao.
+20:15:26 [v5] elaina dùng kỹ năng Thu Hộ.
+20:15:26 [v5] elaina lấy 1 thùng của QuocSensei.
+20:15:31 [v5] elaina dùng lá Đi Ké.
+20:15:33 [v5] elaina lấy 1 thùng ở sạp Áo Phao.
+20:15:34 [v5] Lượt của elaina.
+20:15:38 [v5] elaina dùng lá Ống Nhòm.
+20:15:39 [v5] Lá trên cùng chồng vật phẩm: Bám Đuôi.
+20:15:48 [v5] elaina đổ ra 1.
+20:15:50 [v5] elaina nhặt được 1 vật phẩm.
+20:15:53 [v6] Sang vòng 6.
+20:15:53 [v6] Lượt của QuocSensei.
+20:15:55 [v6] QuocSensei đổ ra 4.
+20:16:01 [v6] QuocSensei lấy 1 thùng ở sạp Dừa Tươi.
+20:16:04 [v6] Lượt của elaina.
+20:16:09 [v6] elaina đổ ra 4.
+20:16:18 [v6] elaina lấy 1 thùng ở sạp Nến.
+20:16:19 [v7] Sang vòng 7.
+20:16:19 [v7] Lượt của QuocSensei.
+20:16:22 [v7] QuocSensei bỏ lá Xí Ngầu Số 6.
+20:16:23 [v7] QuocSensei đổ ra 5.
+20:16:25 [v7] QuocSensei dùng lá Xí Ngầu Số 2.
+20:16:25 [v7] Xí ngầu đổi thành 2.
+20:16:30 [v7] QuocSensei lấy 1 thùng ở sạp Mực Nướng.
+20:16:33 [v7] Lượt của elaina.
+20:16:49 [v7] elaina đổ ra 5.
+20:16:54 [v7] elaina lấy 1 thùng ở sạp Bánh Đa.
+20:17:00 [v8] Sang vòng 8.
+20:17:00 [v8] Lượt của QuocSensei.
+20:17:03 [v8] QuocSensei đổ ra 4.

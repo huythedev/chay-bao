@@ -1,0 +1,406 @@
+# Phòng ELAINA, QuocSensei (Đẩy Mạnh), SieuJoestar117 (Công Bằng), elaina (Hưởng Ké), hyhay (Giữ Trật Tự), Lynx (Ghiền Ăn)
+09:30:37 [v1] Đổ chọn người đi đầu: QuocSensei 6, SieuJoestar117 4, elaina 2, hyhay 3, Lynx 5. QuocSensei đi trước.
+09:30:37 [v1] Thứ tự lượt: QuocSensei → SieuJoestar117 → elaina → hyhay → Lynx.
+09:30:37 [v1] Lượt của QuocSensei.
+09:30:40 [v1] QuocSensei dùng lá Phát Quà.
+09:30:40 [v1] Mỗi người bốc thêm 1 lá.
+09:30:56 [v1] QuocSensei dùng lá Xuồng Cứu Hộ.
+09:31:00 [v1] QuocSensei chèo xuồng tới sạp Nón Lá.
+09:31:00 [v1] QuocSensei lấy 1 thùng ở sạp Nón Lá.
+09:31:04 [v1] elaina dùng kỹ năng Hưởng Ké.
+09:31:04 [v1] elaina hưởng ké 1 thùng ở sạp Nón Lá.
+09:31:16 [v1] QuocSensei đổ ra 2.
+09:31:23 [v1] Lynx dùng lá Rào Đường nhắm vào QuocSensei.
+09:31:25 [v1] QuocSensei dùng lá Kệ Đi.
+09:31:27 [v1] Lá Rào Đường bị huỷ.
+09:31:27 [v1] Rào Đường không có tác dụng.
+09:31:34 [v1] SieuJoestar117 dùng lá Rào Đường nhắm vào QuocSensei.
+09:31:37 [v1] SieuJoestar117 sẽ chọn đường cho QuocSensei.
+09:31:39 [v1] QuocSensei lội vào chỗ Ngập Nước, lượt sau không được đi.
+09:31:43 [v1] QuocSensei dùng lá Đau Bụng nhắm vào SieuJoestar117.
+09:31:48 [v1] SieuJoestar117 dùng lá Gậy Ông Đập Lưng Ông.
+09:31:48 [v1] Hiệu ứng Đau Bụng quay ngược về QuocSensei.
+09:31:51 [v1] QuocSensei bị đau bụng, mất lượt tới.
+09:31:55 [v1] Lượt của SieuJoestar117.
+09:32:04 [v1] SieuJoestar117 dùng lá Tay Nhanh nhắm vào elaina.
+09:32:13 [v1] SieuJoestar117 lấy 1 vật phẩm của elaina.
+09:32:17 [v1] SieuJoestar117 đổ ra 6.
+09:32:21 [v1] SieuJoestar117 vào Lốc Xoáy, đổ ra 2: bốc 2 lá Bão.
+09:32:21 [v1] Bão cuốn sạp Trà, mất 1 thùng.
+09:32:21 [v1] Bão cuốn sạp Đèn Dầu, mất 3 thùng.
+09:32:24 [v1] SieuJoestar117 dùng lá Phát Quà.
+09:32:27 [v1] Mỗi người bốc thêm 1 lá.
+09:32:34 [v1] SieuJoestar117 dùng lá Đóng Cửa nhắm vào hyhay.
+09:32:39 [v1] hyhay dùng lá Kệ Đi.
+09:32:39 [v1] Lá Đóng Cửa bị huỷ.
+09:32:39 [v1] Đóng Cửa không có tác dụng.
+09:32:52 [v1] Lượt của elaina.
+09:33:02 [v1] elaina dùng lá Quà Tặng.
+09:33:02 [v1] elaina bốc thêm 2 lá.
+09:33:06 [v1] elaina dùng lá Ống Nhòm.
+09:33:06 [v1] Lá trên cùng chồng vật phẩm: Kệ Đi.
+09:33:09 [v1] Lá Kệ Đi bị bỏ đi.
+09:33:10 [v1] elaina đổ ra 6.
+09:33:22 [v1] elaina đá SieuJoestar117 sang ô bên cạnh.
+09:33:25 [v1] elaina vào Lốc Xoáy, đổ ra 5: bốc 5 lá Bão.
+09:33:25 [v1] Bão cuốn sạp Dừa Tươi, mất 1 thùng.
+09:33:25 [v1] Bão cuốn sạp Kẹo Lạc, mất 1 thùng.
+09:33:25 [v1] Bão cuốn sạp Ô Dù, mất 3 thùng.
+09:33:25 [v1] Bão cuốn sạp Xôi Gấc, mất 1 thùng.
+09:33:25 [v1] Bão cuốn sạp Mây Tre, mất 2 thùng.
+09:33:29 [v1] Lượt của hyhay.
+09:33:34 [v1] hyhay dùng lá Ống Nhòm.
+09:33:34 [v1] Lá trên cùng chồng vật phẩm: Áo Mưa.
+09:33:42 [v1] hyhay đổ ra 3.
+09:33:51 [v1] hyhay lấy 1 thùng ở sạp Ngư Cụ.
+09:33:58 [v1] QuocSensei dùng lá Đi Ké.
+09:33:58 [v1] QuocSensei lấy 1 thùng ở sạp Ngư Cụ.
+09:34:03 [v1] SieuJoestar117 dùng kỹ năng Công Bằng.
+09:34:03 [v1] Mọi người khác bỏ 1 vật phẩm.
+09:34:07 [v1] Lượt của Lynx.
+09:34:14 [v1] Lynx dùng lá Tay Nhanh nhắm vào elaina.
+09:34:23 [v1] Lynx lấy 1 vật phẩm của elaina.
+09:34:34 [v1] Lynx dùng lá Vỏ Chuối nhắm vào elaina.
+09:34:34 [v1] elaina trượt ngã, mất lá Áo Mưa.
+09:34:37 [v1] Lynx dùng lá Vỏ Chuối nhắm vào hyhay.
+09:34:37 [v1] hyhay trượt ngã, mất lá Xí Ngầu Số 3.
+09:34:39 [v1] Lynx đổ ra 6.
+09:34:43 [v1] elaina dùng lá Còi Báo Động.
+09:34:43 [v1] Còi báo động! Mọi người chạy vào Lều.
+09:34:43 [v1] QuocSensei bị đưa vào Lều Trú Ẩn.
+09:34:43 [v1] SieuJoestar117 bị đưa vào Lều Trú Ẩn.
+09:34:43 [v1] elaina bị đưa vào Lều Trú Ẩn.
+09:34:43 [v1] hyhay bị đưa vào Lều Trú Ẩn.
+09:34:43 [v1] Lynx bị đưa vào Lều Trú Ẩn.
+09:34:57 [v2] Sang vòng 2.
+09:34:57 [v2] QuocSensei mất lượt này.
+09:34:57 [v2] Lượt của SieuJoestar117.
+09:35:02 [v2] SieuJoestar117 đổ để thoát Lều: ra 4.
+09:35:04 [v2] SieuJoestar117 ra 4, vẫn kẹt trong Lều (lần 1/2).
+09:35:07 [v2] SieuJoestar117 đổ để thoát Lều: ra 4.
+09:35:09 [v2] SieuJoestar117 ra 4, vẫn kẹt trong Lều (lần 2/2).
+09:35:12 [v2] Lượt của elaina.
+09:35:14 [v2] elaina đổ để thoát Lều: ra 1.
+09:35:16 [v2] elaina ra 1, vẫn kẹt trong Lều (lần 1/2).
+09:35:16 [v2] elaina đổ để thoát Lều: ra 3.
+09:35:17 [v2] elaina dùng lá Xí Ngầu Số 5.
+09:35:17 [v2] Xí ngầu đổi thành 5.
+09:35:19 [v2] elaina đổ ra 5, thoát khỏi Lều!
+09:35:19 [v2] elaina ra khỏi Lều.
+09:35:20 [v2] elaina đổ ra 1.
+09:35:23 [v2] elaina nghỉ chân, kỹ năng đã hồi.
+09:35:24 [v2] Lượt của hyhay.
+09:35:29 [v2] hyhay đổ để thoát Lều: ra 4.
+09:35:31 [v2] hyhay ra 4, vẫn kẹt trong Lều (lần 1/2).
+09:35:32 [v2] hyhay đổ để thoát Lều: ra 2.
+09:35:34 [v2] hyhay ra 2, vẫn kẹt trong Lều (lần 2/2).
+09:35:37 [v2] hyhay dùng lá Giấy Ra Lều.
+09:35:37 [v2] hyhay ra khỏi Lều.
+09:35:44 [v2] hyhay dùng lá Mùi Bánh Nướng nhắm vào elaina.
+09:35:44 [v2] hyhay kéo elaina tới cạnh mình.
+09:35:44 [v2] Cây đổ!
+09:35:44 [v2] elaina bị đưa vào Lều Trú Ẩn.
+09:35:47 [v2] Lượt của Lynx.
+09:35:52 [v2] Lynx đổ để thoát Lều: ra 6.
+09:35:54 [v2] Lynx đổ ra 6, thoát khỏi Lều!
+09:35:54 [v2] Lynx ra khỏi Lều.
+09:36:03 [v2] Lynx dùng lá Vé Phà.
+09:36:03 [v2] Lynx đi phà tới Bến Ngã Tư.
+09:36:07 [v2] Lynx dùng kỹ năng Ghiền Ăn.
+09:36:07 [v2] Lynx lấy 1 thùng ở sạp Muối Biển.
+09:36:10 [v2] Lynx đổ ra 5.
+09:36:19 [v2] Lynx lấy 1 thùng ở sạp Mực Nướng.
+09:36:23 [v3] Sang vòng 3.
+09:36:23 [v3] Lượt của QuocSensei.
+09:36:23 [v3] QuocSensei lượt này không được di chuyển.
+09:36:31 [v3] QuocSensei dùng lá Giành Hàng nhắm vào elaina.
+09:36:31 [v3] QuocSensei lấy 1 thùng của elaina.
+09:36:36 [v3] Lượt của SieuJoestar117.
+09:36:40 [v3] SieuJoestar117 đổ để thoát Lều: ra 3.
+09:36:43 [v3] SieuJoestar117 ra 3, vẫn kẹt trong Lều (lần 1/2).
+09:36:45 [v3] SieuJoestar117 đổ để thoát Lều: ra 6.
+09:36:54 [v3] SieuJoestar117 đổ ra 6, thoát khỏi Lều!
+09:36:54 [v3] SieuJoestar117 ra khỏi Lều.
+09:37:11 [v3] SieuJoestar117 đổ ra 2.
+09:37:21 [v3] SieuJoestar117 lấy 1 thùng ở sạp Chè.
+09:37:25 [v3] Lượt của elaina.
+09:37:27 [v3] elaina đổ để thoát Lều: ra 1.
+09:37:31 [v3] elaina ra 1, vẫn kẹt trong Lều (lần 1/2).
+09:37:32 [v3] elaina đổ để thoát Lều: ra 5.
+09:37:35 [v3] SieuJoestar117 dùng lá Xí Ngầu Số 4.
+09:37:35 [v3] Xí ngầu đổi thành 4.
+09:37:37 [v3] elaina dùng lá Xí Ngầu Số 6.
+09:37:37 [v3] Xí ngầu đổi thành 6.
+09:37:38 [v3] elaina đổ ra 6, thoát khỏi Lều!
+09:37:38 [v3] elaina ra khỏi Lều.
+09:37:39 [v3] elaina đổ ra 4.
+09:37:42 [v3] elaina lấy 1 thùng ở sạp Mứt Gừng.
+09:37:45 [v3] Lượt của hyhay.
+09:37:49 [v3] hyhay đổ ra 3.
+09:37:53 [v3] hyhay nhặt được 1 vật phẩm.
+09:37:59 [v3] hyhay dùng lá Đặt Hàng Xa.
+09:37:59 [v3] hyhay lấy 1 thùng ở sạp Bánh Đa.
+09:38:02 [v3] Lượt của Lynx.
+09:38:05 [v3] Lynx đổ ra 4.
+09:38:13 [v3] Lynx lấy 1 thùng ở sạp Nến.
+09:38:15 [v3] elaina dùng kỹ năng Hưởng Ké.
+09:38:15 [v3] elaina hưởng ké 2 thùng ở sạp Nến.
+09:38:20 [v4] Sang vòng 4.
+09:38:20 [v4] Lượt của QuocSensei.
+09:38:23 [v4] QuocSensei đổ để thoát Lều: ra 3.
+09:38:26 [v4] QuocSensei ra 3, vẫn kẹt trong Lều (lần 1/2).
+09:38:31 [v4] QuocSensei đổ để thoát Lều: ra 5.
+09:38:33 [v4] hyhay dùng lá Xí Ngầu Số 2.
+09:38:33 [v4] Xí ngầu đổi thành 2.
+09:38:35 [v4] QuocSensei ra 2, vẫn kẹt trong Lều (lần 2/2).
+09:38:37 [v4] Lượt của SieuJoestar117.
+09:38:40 [v4] SieuJoestar117 đổ ra 4.
+09:38:45 [v4] SieuJoestar117 lấy 1 thùng ở sạp Áo Phao.
+09:38:49 [v4] hyhay dùng lá Đi Ké.
+09:38:49 [v4] hyhay lấy 1 thùng ở sạp Áo Phao.
+09:38:53 [v4] Lượt của elaina.
+09:38:57 [v4] elaina đổ ra 2.
+09:39:01 [v4] Sạp Mứt Gừng không còn hàng.
+09:39:04 [v4] Lượt của hyhay.
+09:39:09 [v4] hyhay dùng kỹ năng Giữ Trật Tự nhắm vào Lynx.
+09:39:09 [v4] Lynx bị cấm dùng vật phẩm.
+09:39:12 [v4] hyhay dùng lá Quà Tặng.
+09:39:12 [v4] hyhay bốc thêm 2 lá.
+09:39:40 [v4] hyhay dùng lá Giấy Ra Lều nhắm vào QuocSensei.
+09:39:40 [v4] QuocSensei ra khỏi Lều.
+09:39:44 [v4] hyhay đổ ra 5.
+09:39:58 [v4] hyhay nghỉ chân, kỹ năng đã hồi.
+09:40:22 [v4] Lượt của Lynx.
+09:40:26 [v4] Lynx đổ ra 6.
+09:40:33 [v4] Lynx lấy 1 thùng ở sạp Gốm Sứ.
+09:40:42 [v5] Sang vòng 5.
+09:40:42 [v5] Lượt của QuocSensei.
+09:41:00 [v5] QuocSensei dùng lá Bám Đuôi nhắm vào hyhay.
+09:41:00 [v5] QuocSensei bám theo hyhay.
+09:41:07 [v5] QuocSensei dùng lá Vỏ Chuối nhắm vào Lynx.
+09:41:10 [v5] Lynx dùng lá Gậy Ông Đập Lưng Ông.
+09:41:10 [v5] Hiệu ứng Vỏ Chuối quay ngược về QuocSensei.
+09:41:21 [v5] QuocSensei đổ ra 5.
+09:41:29 [v5] QuocSensei đá Lynx sang ô bên cạnh.
+09:41:29 [v5] QuocSensei lấy 1 thùng của Lynx.
+09:41:33 [v5] Lynx vào Lốc Xoáy, đổ ra 5: bốc 5 lá Bão.
+09:41:33 [v5] Bão cuốn sạp Nón Lá.
+09:41:33 [v5] Bão cuốn sạp Áo Phao.
+09:41:33 [v5] SieuJoestar117 mất 1 thùng (đứng trước sạp bị bão).
+09:41:33 [v5] Bão cuốn sạp Chè.
+09:41:33 [v5] Bão cuốn sạp Ngư Cụ.
+09:41:33 [v5] Bão cuốn sạp Mực Nướng.
+09:41:33 [v5] QuocSensei lấy 1 thùng ở sạp Gốm Sứ.
+09:41:45 [v5] Lượt của SieuJoestar117.
+09:41:58 [v5] SieuJoestar117 huỷ.
+09:42:06 [v5] SieuJoestar117 dùng lá Còi Trưởng Chợ nhắm vào QuocSensei và elaina.
+09:42:06 [v5] QuocSensei và elaina đổi chỗ cho nhau.
+09:42:13 [v5] SieuJoestar117 dùng lá Còi Trưởng Chợ nhắm vào elaina và hyhay.
+09:42:13 [v5] elaina và hyhay đổi chỗ cho nhau.
+09:42:13 [v5] elaina nghỉ chân, kỹ năng đã hồi.
+09:42:18 [v5] SieuJoestar117 đổ ra 6.
+09:42:27 [v5] Sạp Nón Lá không còn hàng.
+09:42:32 [v5] Lượt của elaina.
+09:42:41 [v5] elaina dùng lá Xuồng Cứu Hộ.
+09:42:41 [v5] elaina chèo xuồng tới sạp Nước Mắm.
+09:42:41 [v5] elaina lấy 1 thùng ở sạp Nước Mắm.
+09:42:43 [v5] elaina đổ ra 5.
+09:42:50 [v5] Lượt của hyhay.
+09:42:58 [v5] hyhay dùng kỹ năng Giữ Trật Tự nhắm vào Lynx.
+09:42:58 [v5] Lynx bị cấm dùng vật phẩm.
+09:43:02 [v5] hyhay đổ ra 2.
+09:43:15 [v5] Sạp Trà không còn hàng.
+09:43:18 [v5] Lượt của Lynx.
+09:43:30 [v5] Lynx đổ ra 6.
+09:43:53 [v5] Lynx đi phà tới Bến Mũi Đá.
+09:43:55 [v6] Sang vòng 6.
+09:43:55 [v6] Lượt của QuocSensei.
+09:44:07 [v6] QuocSensei dùng lá Mùi Bánh Nướng nhắm vào elaina.
+09:44:12 [v6] QuocSensei kéo elaina tới cạnh mình.
+09:44:12 [v6] Cây đổ!
+09:44:12 [v6] elaina bị đưa vào Lều Trú Ẩn.
+09:44:13 [v6] QuocSensei đổ ra 2.
+09:44:18 [v6] elaina dùng lá Rủ Rê nhắm vào QuocSensei.
+09:44:22 [v6] QuocSensei bị đưa vào Lều Trú Ẩn.
+09:44:29 [v6] QuocSensei dùng kỹ năng Đẩy Mạnh nhắm vào Lynx.
+09:44:29 [v6] Lynx bị hất văng lá Xí Ngầu Vàng.
+09:44:29 [v6] Lynx bị đẩy đi 2 ô.
+09:44:33 [v6] Lynx dùng lá Áo Mưa.
+09:44:40 [v6] hyhay dùng lá Kệ Đi.
+09:44:40 [v6] Lá Áo Mưa bị huỷ.
+09:44:40 [v6] Áo Mưa không có tác dụng.
+09:44:40 [v6] Cây đổ!
+09:44:40 [v6] Lynx bị đưa vào Lều Trú Ẩn.
+09:44:44 [v6] Lượt của SieuJoestar117.
+09:45:01 [v6] SieuJoestar117 dùng lá Bám Đuôi nhắm vào hyhay.
+09:45:01 [v6] SieuJoestar117 bám theo hyhay.
+09:45:03 [v6] SieuJoestar117 đổ ra 6.
+09:45:36 [v6] Lượt của elaina.
+09:45:38 [v6] elaina đổ để thoát Lều: ra 1.
+09:45:40 [v6] elaina ra 1, vẫn kẹt trong Lều (lần 1/2).
+09:45:40 [v6] elaina đổ để thoát Lều: ra 4.
+09:45:42 [v6] elaina ra 4, vẫn kẹt trong Lều (lần 2/2).
+09:45:43 [v6] Lượt của hyhay.
+09:45:47 [v6] hyhay đổ ra 5.
+09:46:09 [v6] hyhay đá SieuJoestar117 sang ô bên cạnh.
+09:46:09 [v6] hyhay lấy 1 thùng của SieuJoestar117.
+09:46:16 [v6] hyhay đi phà tới Bến Ngã Tư.
+09:46:19 [v6] Lượt của Lynx.
+09:46:24 [v6] Lynx dùng lá Đặt Hàng Xa.
+09:46:24 [v6] Lynx lấy 1 thùng ở sạp Dây Thừng.
+09:46:27 [v6] elaina dùng kỹ năng Hưởng Ké.
+09:46:27 [v6] elaina hưởng ké 1 thùng ở sạp Dây Thừng.
+09:46:35 [v6] Lynx dùng lá Đau Bụng nhắm vào QuocSensei.
+09:46:35 [v6] QuocSensei bị đau bụng, mất lượt tới.
+09:46:37 [v6] Lynx dùng lá Ống Nhòm.
+09:46:37 [v6] Lá trên cùng chồng vật phẩm: Ống Nhòm.
+09:46:42 [v6] Lynx đổ để thoát Lều: ra 6.
+09:46:51 [v6] Lynx đổ ra 6, thoát khỏi Lều!
+09:46:51 [v6] Lynx ra khỏi Lều.
+09:46:53 [v6] Lynx đổ ra 2.
+09:47:07 [v6] Sạp Chè không còn hàng.
+09:47:09 [v7] Sang vòng 7.
+09:47:09 [v7] QuocSensei mất lượt này.
+09:47:09 [v7] Lượt của SieuJoestar117.
+09:47:25 [v7] SieuJoestar117 dùng lá Vé Phà.
+09:47:25 [v7] SieuJoestar117 đi phà tới Bến Bãi Cát.
+09:47:30 [v7] SieuJoestar117 đổ ra 2.
+09:47:38 [v7] SieuJoestar117 dùng lá Áo Mưa.
+09:47:38 [v7] SieuJoestar117 mặc Áo Mưa, ô sự kiện không có tác dụng.
+09:47:41 [v7] Lượt của elaina.
+09:47:50 [v7] elaina đổ để thoát Lều: ra 3.
+09:47:51 [v7] elaina ra 3, vẫn kẹt trong Lều (lần 1/2).
+09:47:52 [v7] elaina đổ để thoát Lều: ra 2.
+09:47:53 [v7] elaina ra 2, vẫn kẹt trong Lều (lần 2/2).
+09:47:54 [v7] Lượt của hyhay.
+09:48:04 [v7] hyhay đổ ra 4.
+09:48:17 [v7] hyhay nhặt được 1 vật phẩm.
+09:48:21 [v7] Lượt của Lynx.
+09:48:25 [v7] Lynx dùng lá Giành Hàng nhắm vào QuocSensei.
+09:48:25 [v7] Lynx lấy 1 thùng của QuocSensei.
+09:48:31 [v7] Lynx đổ ra 5.
+09:48:41 [v7] Lynx nhặt được 1 vật phẩm.
+09:48:43 [v7] Lynx dùng lá Phát Quà.
+09:48:43 [v7] Mỗi người bốc thêm 1 lá.
+09:48:47 [v7] Lynx dùng lá Phát Quà.
+09:48:49 [v7] Mỗi người bốc thêm 1 lá.
+09:48:51 [v7] Lynx dùng lá Quà Tặng.
+09:48:54 [v7] Lynx bốc thêm 2 lá.
+09:49:02 [v7] Lynx dùng lá Vỏ Chuối nhắm vào elaina.
+09:49:08 [v7] elaina dùng lá Gậy Ông Đập Lưng Ông.
+09:49:12 [v7] Hiệu ứng Vỏ Chuối quay ngược về Lynx.
+09:49:15 [v7] Lynx trượt ngã, mất lá Xí Ngầu Số 1.
+09:49:17 [v8] Sang vòng 8.
+09:49:17 [v8] Lượt của QuocSensei.
+09:49:23 [v8] QuocSensei đổ để thoát Lều: ra 4.
+09:49:32 [v8] QuocSensei ra 4, vẫn kẹt trong Lều (lần 1/2).
+09:49:35 [v8] QuocSensei dùng lá Tay Nhanh nhắm vào elaina.
+09:49:35 [v8] QuocSensei lấy 1 vật phẩm của elaina.
+09:49:37 [v8] QuocSensei đổ để thoát Lều: ra 2.
+09:49:42 [v8] QuocSensei ra 2, vẫn kẹt trong Lều (lần 2/2).
+09:49:43 [v8] Lượt của SieuJoestar117.
+09:49:53 [v8] SieuJoestar117 đổ ra 3.
+09:50:04 [v8] SieuJoestar117 dùng lá Xí Ngầu Số 6.
+09:50:13 [v8] Xí ngầu đổi thành 6.
+09:50:17 [v8] hyhay dùng lá Rào Đường nhắm vào SieuJoestar117.
+09:50:26 [v8] hyhay sẽ chọn đường cho SieuJoestar117.
+09:50:41 [v8] Lượt của elaina.
+09:50:44 [v8] elaina đổ để thoát Lều: ra 6.
+09:50:49 [v8] elaina đổ ra 6, thoát khỏi Lều!
+09:50:49 [v8] elaina ra khỏi Lều.
+09:50:51 [v8] elaina đổ ra 3.
+09:50:59 [v8] hyhay dùng lá Rào Đường nhắm vào elaina.
+09:51:01 [v8] elaina dùng lá Kệ Đi.
+09:51:04 [v8] QuocSensei dùng lá Kệ Đi.
+09:51:04 [v8] Lá Kệ Đi bị huỷ.
+09:51:04 [v8] Kệ Đi không có tác dụng.
+09:51:04 [v8] hyhay sẽ chọn đường cho elaina.
+09:51:11 [v8] SieuJoestar117 dùng lá Xí Ngầu Số 5.
+09:51:11 [v8] Xí ngầu đổi thành 5.
+09:51:21 [v8] elaina mất 1 thùng (Rơi Hàng).
+09:51:22 [v8] elaina dùng lá Còi Báo Động.
+09:51:22 [v8] Còi báo động! Mọi người chạy vào Lều.
+09:51:22 [v8] SieuJoestar117 bị đưa vào Lều Trú Ẩn.
+09:51:22 [v8] elaina bị đưa vào Lều Trú Ẩn.
+09:51:22 [v8] hyhay bị đưa vào Lều Trú Ẩn.
+09:51:22 [v8] Lynx bị đưa vào Lều Trú Ẩn.
+09:51:26 [v8] Lượt của hyhay.
+09:51:33 [v8] hyhay đổ để thoát Lều: ra 6.
+09:51:35 [v8] elaina dùng lá Xí Ngầu Số 2.
+09:51:35 [v8] Xí ngầu đổi thành 2.
+09:51:37 [v8] hyhay ra 2, vẫn kẹt trong Lều (lần 1/2).
+09:51:39 [v8] hyhay đổ để thoát Lều: ra 6.
+09:51:41 [v8] elaina dùng lá Khoá Chân nhắm vào hyhay.
+09:51:41 [v8] hyhay không được di chuyển lượt này.
+09:51:46 [v8] Lượt của Lynx.
+09:51:49 [v8] Lynx đổ để thoát Lều: ra 2.
+09:51:54 [v8] Lynx ra 2, vẫn kẹt trong Lều (lần 1/2).
+09:51:57 [v8] Lynx đổ để thoát Lều: ra 5.
+09:51:59 [v8] hyhay dùng lá Xí Ngầu Số 3.
+09:51:59 [v8] Xí ngầu đổi thành 3.
+09:52:01 [v8] Lynx ra 3, vẫn kẹt trong Lều (lần 2/2).
+09:52:02 [v9] Sang vòng 9.
+09:52:02 [v9] Lượt của QuocSensei.
+09:52:11 [v9] QuocSensei dùng lá Tay Nhanh nhắm vào hyhay.
+09:52:11 [v9] QuocSensei lấy 1 vật phẩm của hyhay.
+09:52:13 [v9] QuocSensei đổ để thoát Lều: ra 3.
+09:52:17 [v9] QuocSensei ra 3, vẫn kẹt trong Lều (lần 1/2).
+09:52:19 [v9] QuocSensei đổ để thoát Lều: ra 5.
+09:52:21 [v9] Lynx dùng lá Xí Ngầu Số 4.
+09:52:21 [v9] Xí ngầu đổi thành 4.
+09:52:25 [v9] QuocSensei ra 4, vẫn kẹt trong Lều (lần 2/2).
+09:52:27 [v9] Lượt của SieuJoestar117.
+09:52:30 [v9] SieuJoestar117 đổ để thoát Lều: ra 3.
+09:52:36 [v9] SieuJoestar117 ra 3, vẫn kẹt trong Lều (lần 1/2).
+09:52:43 [v9] SieuJoestar117 dùng lá Giấy Ra Lều.
+09:52:43 [v9] SieuJoestar117 ra khỏi Lều.
+09:52:45 [v9] SieuJoestar117 dùng lá Phát Quà.
+09:52:45 [v9] Mỗi người bốc thêm 1 lá.
+09:52:49 [v9] SieuJoestar117 đổ ra 2.
+09:53:01 [v9] Sạp Chè không còn hàng.
+09:53:03 [v9] Lượt của elaina.
+09:53:05 [v9] elaina đổ để thoát Lều: ra 4.
+09:53:14 [v9] elaina ra 4, vẫn kẹt trong Lều (lần 1/2).
+09:53:15 [v9] elaina đổ để thoát Lều: ra 4.
+09:53:20 [v9] elaina ra 4, vẫn kẹt trong Lều (lần 2/2).
+09:53:41 [v9] Lượt của hyhay.
+09:53:46 [v9] hyhay đổ để thoát Lều: ra 1.
+09:53:50 [v9] SieuJoestar117 dùng lá Xí Ngầu Số 6.
+09:53:50 [v9] Xí ngầu đổi thành 6.
+09:53:53 [v9] QuocSensei dùng lá Xí Ngầu Số 2.
+09:53:53 [v9] Xí ngầu đổi thành 2.
+09:53:53 [v9] hyhay ra 2, vẫn kẹt trong Lều (lần 1/2).
+09:53:55 [v9] hyhay đổ để thoát Lều: ra 5.
+09:54:00 [v9] hyhay đổ ra 5, thoát khỏi Lều!
+09:54:00 [v9] hyhay ra khỏi Lều.
+09:54:02 [v9] hyhay đổ ra 4.
+09:54:07 [v9] Sạp Ô Dù không còn hàng.
+09:54:09 [v9] Lượt của Lynx.
+09:54:14 [v9] Lynx dùng lá Vỏ Chuối nhắm vào QuocSensei.
+09:54:14 [v9] QuocSensei trượt ngã, mất lá Áo Mưa.
+09:54:17 [v9] Lynx đổ để thoát Lều: ra 1.
+09:54:20 [v9] Lynx ra 1, vẫn kẹt trong Lều (lần 1/2).
+09:54:21 [v9] Lynx đổ để thoát Lều: ra 3.
+09:54:24 [v9] Lynx ra 3, vẫn kẹt trong Lều (lần 2/2).
+09:54:25 [v10] Sang vòng 10.
+09:54:25 [v10] Lượt của QuocSensei.
+09:54:27 [v10] QuocSensei đổ để thoát Lều: ra 4.
+09:54:32 [v10] QuocSensei ra 4, vẫn kẹt trong Lều (lần 1/2).
+09:54:33 [v10] QuocSensei đổ để thoát Lều: ra 4.
+09:54:36 [v10] QuocSensei ra 4, vẫn kẹt trong Lều (lần 2/2).
+09:54:37 [v10] Lượt của SieuJoestar117.
+09:54:47 [v10] SieuJoestar117 dùng lá Khoá Chân nhắm vào hyhay.
+09:54:50 [v10] hyhay dùng lá Gậy Ông Đập Lưng Ông.
+09:54:50 [v10] Hiệu ứng Khoá Chân quay ngược về SieuJoestar117.
+09:54:50 [v10] SieuJoestar117 không được di chuyển lượt này.
+09:54:54 [v10] Lượt của elaina.
+09:55:08 [v10] elaina đổ để thoát Lều: ra 6.
+09:55:18 [v10] elaina đổ ra 6, thoát khỏi Lều!
+09:55:18 [v10] elaina ra khỏi Lều.
+09:55:23 [v10] elaina dùng lá Bám Đuôi nhắm vào hyhay.
+09:55:23 [v10] elaina bám theo hyhay.
+09:55:28 [v10] elaina đổ ra 3.
+09:55:41 [v10] elaina dùng lá Xí Ngầu Vàng.
+09:55:41 [v10] Xí ngầu đổi thành 4.
+09:55:49 [v10] elaina lấy 1 thùng ở sạp Sữa Đậu.
+09:55:49 [v10] Hoà 5 thùng. Vào đua chung kết.
