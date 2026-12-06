@@ -20,10 +20,10 @@ process.on('uncaughtException', e => logErr('uncaughtException', e));
 process.on('unhandledRejection', e => logErr('unhandledRejection', e));
 const rooms = new Map();
 const ACC = makeAccounts(process.env.ACCOUNTS || path.join(DIR, 'accounts.json'), (process.env.ADMINS || 'elaina').split(',').map(x => x.trim().toLowerCase()));
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js', '/talk.js': 'talk.js' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js', '/talk.js': 'talk.js', '/sound.js': 'sound.js' };
 // máy chủ STUN/TURN cho voice chat (WebRTC). Đổi bằng biến ICE (JSON), vd: ICE='[{"urls":"turn:host:3478","username":"u","credential":"p"}]'
 const ICE = (() => { try { return JSON.parse(process.env.ICE || ''); } catch (e) { return [{ urls: 'stun:stun.l.google.com:19302' }]; } })();
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg' };
 
 // Tailscale Funnel: nếu đang mở công khai cổng của game thì đưa link https lên đầu danh sách mời
 let funnelUrl = null;
@@ -425,6 +425,14 @@ const server = http.createServer((req, res) => {
     const f = path.join(DIR, FILES[url.pathname]);
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)], 'Cache-Control': 'no-cache' });
     return fs.createReadStream(f).pipe(res);
+  }
+  if (req.method === 'GET' && /^\/audio\/(sfx\/)?[a-z_-]+\.mp3$/.test(url.pathname)) { // nhạc nền + hiệu ứng (soạn bằng HAw)
+    const f = path.join(DIR, url.pathname);
+    return fs.stat(f, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': TYPES['.mp3'], 'Content-Length': st.size, 'Cache-Control': 'max-age=86400' });
+      fs.createReadStream(f).pipe(res);
+    });
   }
   if (req.method === 'GET' && url.pathname.startsWith('/history/')) { // xem lại ván đã xong
     const id = url.pathname.slice(9).replace(/[^a-z0-9]/g, ''), h = HIST.find(x => x.id === id);

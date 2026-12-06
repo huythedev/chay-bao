@@ -109,7 +109,7 @@ const CSS = `
 @media(prefers-reduced-motion:reduce){.tpeek{animation:none}}
 `;
 
-export function Talk({ api, toast, esc, looks }) {
+export function Talk({ api, toast, esc, looks, onMsg }) {
   const $ = s => root.querySelector(s);
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'talk'; root.hidden = true;
@@ -434,6 +434,7 @@ export function Talk({ api, toast, esc, looks }) {
           if (msgs.some(x => x.id === m.id)) continue;
           msgs.push(m); if (msgs.length > 200) msgs = msgs.slice(-160);
           if (!open && !(V && m.p === V.me) && !cmute.has(m.p)) { unread++; peek(m); }
+          if (!(V && m.p === V.me) && !cmute.has(m.p)) onMsg?.(m);
         }
         badge(); if (open) renderMsgs(V && d.chat.some(m => m.p === V.me)); else renderMuted();
         return true;

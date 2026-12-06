@@ -298,6 +298,22 @@ body.replaying{padding-bottom:78px}
 .spect{background:#eaf4f8;border:2px solid #4f8aa3;border-radius:14px;padding:10px 12px;font-size:14px}
 .err{color:#b3261e;font-weight:600;min-height:1.5em;margin:6px 0}
 .rank{display:grid;gap:6px;margin:10px 0}
+/* thống kê sau ván */
+.stats{margin:14px 0 4px}
+.stats>summary{cursor:pointer;font-weight:800;font-size:17px;padding:4px 0;min-height:32px}
+.stmeta{color:#7a6a55;font-size:14px;margin:2px 0 8px}
+.awards{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.award{background:#fff;border:1.5px solid #f0d9b5;border-radius:99px;padding:3px 12px 3px 4px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.award i{font-style:normal;background:#ffe3cf;color:#9a3a0a;border-radius:99px;padding:1px 8px;font-weight:700;font-size:13px}
+.stwrap{overflow-x:auto;border-radius:12px;background:#fff}
+.sttab{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.sttab th,.sttab td{padding:6px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid #f3e7d3}
+.sttab thead th{font-weight:700;position:sticky;top:0;background:#fff}
+.sttab thead th .dot{margin-right:4px}
+.sttab tbody th{text-align:left;font-weight:500;color:#5a4a38;position:sticky;left:0;background:#fff}
+.sttab td.best{color:#c2410c;font-weight:800}
+.sttab tr:last-child>*{border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rkn{font-weight:800}
 .bd.tdl{background:#1f2a33;color:#fff;font-variant-numeric:tabular-nums}
 .btn.big{font-size:20px;padding:10px 28px}
@@ -499,6 +515,7 @@ details.acct .err:empty{display:none}
 <script type="module">
 import * as G from './game.js';
 import {Talk} from './talk.js';
+import {Sound,sfxFromLog} from './sound.js';
 const {STALLS,TT,N,ENTRIES,X,Y,VW,VH,LOOKS,LK,CARDS,SKILLS,SK,FERRY,MARKET,TENT,GW,GH,C,M}=G;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -515,7 +532,9 @@ function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block'
 function show(id){$('#'+id).classList.add('on');}
 function hide(id){$('#'+id).classList.remove('on');}
 // chat + voice chat trong phòng (talk.js); api() khai báo phía dưới
-const TALK=Talk({api:(op,extra)=>api(op,extra),toast,esc,looks:LOOKS});
+// nhạc nền + hiệu ứng (sound.js, soạn bằng HAw)
+const SND=Sound(store);SND.mount($('header [data-act="rules"]'));
+const TALK=Talk({api:(op,extra)=>api(op,extra),toast,esc,looks:LOOKS,onMsg:()=>SND.play('chat')});
 
 // ---------- vẽ ----------
 const GL={start:'<path d="M7 21V4h10l-2.5 4L17 12H7"/>',loc:'<path d="M4 5h16M6 9h12M8 13h8M10 17h5M11 21h2"/>',cay:'<path d="M4 20l9-9"/><circle cx="16" cy="8" r="5"/>',
@@ -881,7 +900,7 @@ const CYC='<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill
 function stormFX(ids){
   const el=$('#storm');
   el.innerHTML='<div class="sky"></div><div class="rain"></div><div class="flash"></div>'+ids.map(i=>{const [bc,br]=STALLS[i][2];return `<div class="cyc" style="left:${X(bc)/VW*100}%;top:${Y(br)/VH*100}%">${CYC}</div>`;}).join('');
-  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');SND.play('storm');
   clearTimeout(stormFX.t);stormFX.t=setTimeout(()=>{el.classList.remove('on');el.innerHTML='';},3100);
 }
 const USE_RE=/^(.+?) dùng (lá|kỹ năng) (.+?)(?: nhắm vào (.+))?\.$/,CANCEL_RE=/^(?:Lá (.+) bị huỷ|(.+) không có tác dụng)\.$/;
@@ -916,6 +935,7 @@ function showRoll(v,m){
   [cube,dice,sh].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
   const change=/thành \d/.test(m),prev=showRoll.last;showRoll.last=v;
   R.classList.remove('gone');R.classList.add('on');R.classList.toggle('chg',change);bothFX();
+  if(!change)SND.play('dice');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const [fx,fy]=FACE_ROT[v]||[0,0],tilt=rnd(-14,14);
   const end=`rotateZ(${tilt}deg) rotateX(${fx}deg) rotateY(${fy}deg)`;
@@ -961,6 +981,28 @@ function renderChips(){
   $('#logBtn').hidden=!S;
 }
 let shownOver=null;
+// thống kê sau ván (game.js đếm vào q.ss)
+const ST_ROWS=[['take','Thùng lấy ở sạp'],['stole','Thùng cướp được'],['lost','Thùng bị mất'],['top','Nhiều thùng nhất'],['kick','Lần đá người'],
+  ['cards','Lá đã dùng'],['skills','Kỹ năng đã dùng'],['drawn','Lá bốc được'],['steps','Ô đã đi'],['rolls','Lần đổ xí ngầu'],['avg','Xí ngầu trung bình'],
+  ['six','Lần ra 6'],['shelter','Lần vào Lều'],['loc','Lần vào Lốc Xoáy'],['ferry','Lần đi phà']];
+const ST_AWARDS=[['take','Vua gom hàng'],['stole','Tay cướp hàng'],['kick','Chân đá cừ'],['steps','Chạy nhiều nhất'],['avg','Hên nhất'],['cards','Mê bài'],['shelter','Khách quen của Lều'],['lost','Xui tận mạng']];
+function stVal(q,k){const t=q.ss||{};if(k==='avg')return t.rolls?t.dsum/t.rolls:0;return t[k]||0;}
+function statsHTML(S){
+  if(!S.players.some(q=>q.ss))return ''; // ván cũ chưa có thống kê
+  const w=S.over.win,ps=S.players.slice().sort((a,b)=>(b.i===w)-(a.i===w)||(b.out?b.pre||0:b.cr)-(a.out?a.pre||0:a.cr)||stVal(b,'take')-stVal(a,'take'));
+  const fmt=(k,v)=>k==='avg'?(v?v.toFixed(1):'–'):v;
+  const rows=ST_ROWS.filter(([k])=>ps.some(q=>stVal(q,k)>0));
+  const best=k=>Math.max(...ps.map(q=>stVal(q,k)));
+  const meta=[`${S.round} vòng`];
+  if(S.t0&&S.t1){const mn=Math.max(1,Math.round((S.t1-S.t0)/60000));meta.push(mn>=60?`${Math.floor(mn/60)} giờ ${mn%60} phút`:`${mn} phút`);}
+  if(S.swept)meta.push(`bão cuốn mất ${S.swept} thùng`);
+  const aw=ST_AWARDS.map(([k,t])=>{if(k==='avg'&&ps.filter(q=>stVal(q,'rolls')>=3).length<2)return '';const pool=k==='avg'?ps.filter(q=>stVal(q,'rolls')>=3):ps;
+    const mx=Math.max(0,...pool.map(q=>stVal(q,k)));if(!mx)return '';const who=pool.filter(q=>stVal(q,k)===mx);if(who.length>2)return '';
+    return `<span class="award"><i>${t}</i>${who.map(q=>esc(q.name)).join(', ')} · ${fmt(k,mx)}</span>`;}).join('');
+  return `<details class="stats" open><summary>Thống kê ván</summary><div class="stmeta">${meta.join(' · ')}</div>${aw?`<div class="awards">${aw}</div>`:''}
+<div class="stwrap"><table class="sttab"><thead><tr><th scope="col"><span class="sr">Chỉ số</span></th>${ps.map(q=>`<th scope="col"><span class="dot" style="background:${LOOKS[q.look].c}"></span>${esc(q.name)}</th>`).join('')}</tr></thead>
+<tbody>${rows.map(([k,t])=>{const b=best(k);return `<tr><th scope="row">${t}</th>${ps.map(q=>{const v=stVal(q,k);return `<td${v&&v===b&&ps.length>1?' class="best"':''}>${fmt(k,v)}</td>`;}).join('')}</tr>`;}).join('')}</tbody></table></div></details>`;
+}
 function renderOver(){
   if(MODE==='replay'){hide('over');return;}
   const S=V&&V.S,key=S&&S.over?JSON.stringify(S.over):null;
@@ -975,6 +1017,7 @@ function renderOver(){
     h+=`<div class="rated"><b>Điểm rank</b>${S.rated.map(x=>{const d=x.nw-x.old,a=rankOf(x.old),b=rankOf(x.nw),ch=x.games>1&&a!==b;return `<div><span>${rkName(x.name,{acc:1,rt:x.nw,gm:x.games})}${ch?` <small>${d>0?'lên':'xuống'} <b style="color:${b[1]}">${b[2]}</b></small>`:''}</span><span>${x.old} → <b>${x.nw}</b> <span class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</span></span></div>`;}).join('')}</div>`;
     if(ME){const m=S.rated.find(x=>x.name===ME.name);if(m){ME.rating=m.nw;ME.games=m.games;}}
   } else if(MODE==='net'&&!S.over.tie)h+=`<p><small>Ván này không tính rank (cần ít nhất 2 người chơi đã đăng nhập).</small></p>`;
+  if(!S.over.tie)h+=statsHTML(S);
   h+=`<div class="acts">${S.over.tie&&canHost?'<button class="btn hot" data-act="final">Đua chung kết</button>':''}${canHost?`<button class="btn${S.over.tie?' alt':' hot'}" data-act="again">${MODE==='net'?'Về phòng chờ':'Ván mới'}</button>`:''}<button class="btn alt" data-act="closeOver">Xem bàn chơi</button></div>${!canHost?'<p><small>Chờ chủ phòng chọn bước tiếp theo.</small></p>':''}`;
   $('#overBox').innerHTML=h;show('over');
 }
@@ -1040,12 +1083,20 @@ function setView(v){
     if(S.mv&&S.mv.k!==lastMv){if(lastMv>=0&&S.mv.path.length>1){anim={who:S.mv.who,path:S.mv.path,i:0};runAnim();}lastMv=S.mv.k;}
     const nl=newLines(prevLog,S.log),first=!prevLog;prevLog=S.log.slice(0,8);if(nl&&nl.length&&!first)setTimeout(()=>newsFrom(S,nl),0);
     if(!first&&V&&V.S&&(MODE!=='net'||V.code===v.code))cardFX(V.S,S,nl||[]);
+    if(!first&&V&&V.S&&(MODE!=='net'||V.code===v.code))soundFX(V.S,S,nl||[],v);
     if(S.flash&&S.flash.k!==lastFlash){if(lastFlash>=0){hits={ids:S.flash.ids,until:Date.now()+2800};stormFX(S.flash.ids);setTimeout(drawBoard,2900);}lastFlash=S.flash.k;}
   } else {lastMv=-1;lastFlash=-1;shownOver=null;prevLog=null;}
   NET.off=v.now?v.now-Date.now():0;
   if(MODE==='net')v.wopts=v.opt&&v.opt.inWin?[{seat:v.pi,react:v.opt.react}]:[];
   if(MODE==='net'&&V&&V.seats&&v.seats&&V.code===v.code)notifyPeople(V,v);
   v.recv=Date.now();V=v;render();
+}
+// tiếng theo sự kiện: nhật ký mới, tới lượt mình, hết ván
+function soundFX(a,b,lines,v){
+  if(b.over){if(!a.over){if(b.over.tie)SND.play('storm');else{SND.play('win');SND.duckMusic(4500);}}return;}
+  sfxFromLog(lines).forEach((n,i)=>SND.play(n,{delay:i*.12}));
+  const q=b.players[b.cur];
+  if(a.cur!==b.cur&&q&&!q.bot&&(MODE==='local'||b.cur===v.pi))SND.play('turn',{delay:.25});
 }
 // báo khi có người vào / rời phòng
 const offSince={};
@@ -1064,7 +1115,7 @@ function notifyPeople(a,b){
 }
 function runAnim(){
   clearTimeout(runAnim.t);
-  const step=()=>{if(!anim)return;anim.i++;if(anim.i>=anim.path.length){anim=null;drawBoard();return;}drawBoard();runAnim.t=setTimeout(step,matchMedia('(prefers-reduced-motion:reduce)').matches?30:G.PACE.step-20);};
+  const step=()=>{if(!anim)return;anim.i++;if(anim.i>=anim.path.length){anim=null;drawBoard();return;}SND.play('step');drawBoard();runAnim.t=setTimeout(step,matchMedia('(prefers-reduced-motion:reduce)').matches?30:G.PACE.step-20);};
   drawBoard();runAnim.t=setTimeout(step,G.PACE.step-20);
 }
 

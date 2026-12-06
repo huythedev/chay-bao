@@ -109,8 +109,10 @@ const log = m => { S.logN = (S.logN || 0) + 1; S.log.unshift(m); if (S.log.lengt
 const left = () => S.st.reduce((a, s) => a + s.cr, 0);
 const lastOk = () => S.last >= 0 && !S.st[S.last].dead && S.st[S.last].cr > 0;
 const plabel = q => `${q.name} (${q.cr} thùng, ${q.hand.length} lá)`;
+// thống kê sau ván: mỗi người một bảng đếm q.ss (ván cũ chưa có thì tạo khi cần)
+const bump = (q, k, n = 1) => { if (!q || !n) return; const t = q.ss || (q.ss = {}); t[k] = (t[k] || 0) + n; if (q.cr > (t.top || 0)) t.top = q.cr; };
 function drawItem() { if (!S.item.length) { S.item = shuffle(S.disc); S.disc = []; } const c = S.item.shift() || null; if (c && S.reveal) S.reveal = null; return c; }
-function give(p, n) { let g = 0; for (let i = 0; i < n; i++) { const c = drawItem(); if (c) { p.hand.push(c); g++; } } if (p.hand.length > 6) S.queue.unshift({ t: 'limit', seat: p.i }); return g; }
+function give(p, n) { let g = 0; for (let i = 0; i < n; i++) { const c = drawItem(); if (c) { p.hand.push(c); g++; } } bump(p, 'drawn', g); if (p.hand.length > 6) S.queue.unshift({ t: 'limit', seat: p.i }); return g; }
 function setDie(v) { S.dice = [v]; S.steps = v + S.bonus; }
 // dịch chuyển tức thời; người trong Lều chỉ ra được bằng escapeTo
 function teleport(q, n) {
@@ -118,7 +120,7 @@ function teleport(q, n) {
   if (q.sh) { log(`${q.name} đang ở trong Lều, không di chuyển được.`); return false; }
   q.pos = n; S.mv = { k: S.mv.k + 1, who: q.i, path: [n] }; return true;
 }
-function toShelter(q) { if (q.sh || q.out) return; q.sh = true; q.pos = -1; log(`${q.name} bị đưa vào Lều Trú Ẩn.`); if (q.i === S.cur && ['roll', 'move', 'rolling'].includes(S.phase)) S.phase = 'after'; }
+function toShelter(q) { if (q.sh || q.out) return; q.sh = true; q.pos = -1; bump(q, 'shelter'); log(`${q.name} bị đưa vào Lều Trú Ẩn.`); if (q.i === S.cur && ['roll', 'move', 'rolling'].includes(S.phase)) S.phase = 'after'; }
 function escapeTo(q, n) { q.sh = false; q.pos = n; S.mv = { k: S.mv.k + 1, who: q.i, path: [n] }; log(`${q.name} ra khỏi Lều.`); if (q.i === S.cur && ['shelter', 'shrolling'].includes(S.phase)) S.phase = 'roll'; }
 function freeze(q) {
   if (q.i === S.cur && !S.moved && ['roll', 'move', 'rolling', 'shelter', 'shrolling'].includes(S.phase)) { q.noMove = true; if (['roll', 'move', 'shelter'].includes(S.phase)) S.phase = 'after'; log(`${q.name} không được di chuyển lượt này.`); }
@@ -126,21 +128,21 @@ function freeze(q) {
 }
 function loseCrate(q, why, to) {
   if (q.cr <= 0) return false;
-  q.cr--; if (to) { to.cr++; log(`${to.name} lấy 1 thùng của ${q.name}.`); } else log(`${q.name} mất 1 thùng (${why}).`);
+  q.cr--; bump(q, 'lost'); if (to) { to.cr++; bump(to, 'stole'); log(`${to.name} lấy 1 thùng của ${q.name}.`); } else log(`${q.name} mất 1 thùng (${why}).`);
   return true;
 }
 function takeFrom(p, i, quiet) {
   const s = S.st[i];
   if (p.noTake) { log(`${p.name} đang bị Đóng Cửa, không lấy được thùng ở sạp.`); return; }
   if (s.dead || s.cr <= 0) { if (!quiet) log(`Sạp ${STALLS[i][0]} không còn hàng.`); return; }
-  const had = s.cr; s.cr--; p.cr++; S.last = i;
+  const had = s.cr; s.cr--; p.cr++; S.last = i; bump(p, 'take');
   log(`${p.name} lấy 1 thùng ở sạp ${STALLS[i][0]}.`);
-  if (S.final) { S.over = { win: p.i, final: true }; S.phase = 'over'; S.queue = []; S.choice = null; S.win = null; log(`${p.name} lấy được thùng cuối và thắng chung kết!`); return; }
+  if (S.final) { S.over = { win: p.i, final: true }; S.phase = 'over'; S.t1 = Date.now(); S.queue = []; S.choice = null; S.win = null; log(`${p.name} lấy được thùng cuối và thắng chung kết!`); return; }
   S.queue.unshift({ t: 'win', type: 'take', data: { seat: p.i, stall: i, had } });
 }
 function stormDraw() {
   if (!S.storm.length) return;
-  const i = S.storm.shift(), s = S.st[i], lost = s.cr; s.cr = 0; s.dead = true; FB.push(i);
+  const i = S.storm.shift(), s = S.st[i], lost = s.cr; s.cr = 0; s.dead = true; FB.push(i); S.swept = (S.swept || 0) + lost;
   log(`Bão cuốn sạp ${STALLS[i][0]}${lost ? `, mất ${lost} thùng` : ''}.`);
   S.players.forEach(q => { if (!q.out && !q.sh && ENTRIES[i].includes(q.pos)) loseCrate(q, 'đứng trước sạp bị bão'); });
 }
@@ -279,7 +281,7 @@ export const SKILLS = {
     needs: [NP('t', 'Ru ai ngủ?', anyTarget)], eff: pl => freeze(PL(pl.par.t)) },
   huongKe: { n: 'Hưởng Ké', time: 'react', win: ['take'], d: 'Khi người khác lấy thùng ở sạp có từ 2 thùng: bạn lấy hết số thùng còn lại.',
     ok: (p, w) => w.data.had >= 2 && !S.st[w.data.stall].dead && S.st[w.data.stall].cr > 0 && w.data.seat !== p.i,
-    eff: pl => { const p = PL(pl.seat), s = S.st[pl.w.data.stall]; if (p.noTake) { log(`${p.name} đang bị Đóng Cửa.`); return; } const n = s.cr; p.cr += n; s.cr = 0; log(`${p.name} hưởng ké ${n} thùng ở sạp ${STALLS[pl.w.data.stall][0]}.`); } },
+    eff: pl => { const p = PL(pl.seat), s = S.st[pl.w.data.stall]; if (p.noTake) { log(`${p.name} đang bị Đóng Cửa.`); return; } const n = s.cr; p.cr += n; s.cr = 0; bump(p, 'take', n); log(`${p.name} hưởng ké ${n} thùng ở sạp ${STALLS[pl.w.data.stall][0]}.`); } },
 };
 export const SK = Object.keys(SKILLS);
 const defOf = pl => pl.kind === 'card' ? CARDS[pl.k] : SKILLS[pl.k];
@@ -346,6 +348,7 @@ function askNext(pl) {
 function commit(pl) {
   const p = PL(pl.seat), def = defOf(pl);
   if (pl.kind === 'card') p.hand.splice(pl.hi, 1); else p.skOn = false;
+  bump(p, pl.kind === 'card' ? 'cards' : 'skills');
   const tg = [pl.par.t, pl.par.t2].filter(x => x != null && x >= 0 && S.players[x] && x !== p.i).map(x => PL(x).name);
   log(`${p.name} dùng ${pl.kind === 'card' ? 'lá' : 'kỹ năng'} ${def.n}${tg.length ? ` nhắm vào ${tg.join(' và ')}` : ''}.`);
   S.queue.unshift({ t: 'win', type: 'card', data: { pid: pl.id } }, { t: 'res', pid: pl.id });
@@ -420,7 +423,7 @@ const RUN = {
     if (S.lcan === q.lid) return;
     const t = N[q.node].t, p = q.seat != null ? PL(q.seat) : P();
     if (p.out || p.sh || p.pos !== q.node) return;
-    if (t === 'loc') { if (S.final) { log('Đua chung kết: Lốc Xoáy không có tác dụng.'); return; } const r = d6(); S.dice = [r]; log(`${p.name} vào Lốc Xoáy, đổ ra ${r}: bốc ${r} lá Bão.`); for (let k = 0; k < r; k++) stormDraw(); }
+    if (t === 'loc') { if (S.final) { log('Đua chung kết: Lốc Xoáy không có tác dụng.'); return; } bump(p, 'loc'); const r = d6(); S.dice = [r]; log(`${p.name} vào Lốc Xoáy, đổ ra ${r}: bốc ${r} lá Bão.`); for (let k = 0; k < r; k++) stormDraw(); }
     else if (t === 'cay') { log(`Cây đổ!`); toShelter(p); }
     else if (t === 'mat') { if (!loseCrate(p, 'Rơi Hàng')) log(`${p.name} chưa có thùng để mất.`); }
     else if (t === 'them') { give(p, 1); log(`${p.name} nhặt được 1 vật phẩm.`); }
@@ -461,7 +464,7 @@ const RES = {
   },
   kick(v, d) {
     const p = d.by != null ? PL(d.by) : P(), q = PL(d.v); if (v < 0) { log(`${p.name} không đá ${q.name}.`); return; }
-    q.pos = v; S.mv = { k: S.mv.k + 1, who: q.i, path: [v] }; log(`${p.name} đá ${q.name} sang ô bên cạnh.`); loseCrate(q, '', p);
+    q.pos = v; S.mv = { k: S.mv.k + 1, who: q.i, path: [v] }; bump(p, 'kick'); log(`${p.name} đá ${q.name} sang ô bên cạnh.`); loseCrate(q, '', p);
     // đá dây chuyền: bị đá trúng chỗ người khác thì được đá tiếp họ (người đã dính trong chuỗi thì thôi, để không đá vòng tròn)
     const ch = S.kch || (S.kch = [p.i]); if (!ch.includes(q.i)) ch.push(q.i);
     const hit = S.players.filter(r => r !== q && !r.out && !r.sh && r.pos === v && !ch.includes(r.i));
@@ -470,7 +473,7 @@ const RES = {
     S.queue.unshift(...next, { t: 'land', node: v, seat: q.i, noTake: 1 });
   },
   cho(v) { takeFrom(P(), v); },
-  pha(v, d, seat) { const q = PL(seat ?? S.cur); if (v >= 0) { if (teleport(q, v)) log(`${q.name} đi phà tới ${nodeName(v)}.`); } },
+  pha(v, d, seat) { const q = PL(seat ?? S.cur); if (v >= 0) { if (teleport(q, v)) bump(q, 'ferry'), log(`${q.name} đi phà tới ${nodeName(v)}.`); } },
   discard(v, d, seat) { const p = PL(seat), k = p.hand.splice(v, 1)[0]; if (k) { S.disc.push(k); log(`${p.name} bỏ lá ${CARDS[k].n}.`); } },
   ongnhom(v) { if (v === 1 && S.item.length) { const k = S.item.shift(); S.disc.push(k); S.reveal = null; log(`Lá ${CARDS[k].n} bị bỏ đi.`); } },
   dest(v) { S.ctrl = -1; moveTo(P(), reach(P().pos, S.steps).get(v)); },
@@ -483,7 +486,7 @@ function holdWho(p) {
 }
 function moveTo(p, path) {
   const n = path[path.length - 1];
-  p.pos = n; S.moved = 1; S.mv = { k: S.mv.k + 1, who: p.i, path };
+  p.pos = n; S.moved = 1; S.mv = { k: S.mv.k + 1, who: p.i, path }; bump(p, 'steps', path.length - 1);
   S.phase = 'resolving';
   const here = S.players.filter(q => q !== p && !q.out && !q.sh && q.pos === n);
   S.kch = [p.i, ...here.map(q => q.i)]; // những người đã dính trong chuỗi đá của lần đi này
@@ -539,7 +542,7 @@ export function scores(s) {
 }
 function finish() {
   const sc = scores(S), mx = Math.max(...sc.values()), top = [...sc.keys()].filter(t => sc.get(t) === mx);
-  S.queue = []; S.choice = null; S.win = null; S.phase = 'over';
+  S.queue = []; S.choice = null; S.win = null; S.phase = 'over'; S.t1 = Date.now();
   if (top.length > 1) {
     const fin = top.map(t => alive().filter(q => teamOf(q) === t).sort((a, b) => b.cr - a.cr)[0].i);
     S.over = { tie: fin, mx }; log(`Hoà ${mx} thùng. Vào đua chung kết.`);
@@ -578,7 +581,7 @@ export function newGame(cfg, teams) {
     players: order.map((c, i) => ({ i, name: c.name, look: c.look, sk: c.sk || skillsLeft.pop(), skOn: true, bot: !!c.bot, team: c.team || 0, pos: START, sh: false, cr: 0, hand: [], stop: 0, skip: 0, ban: 0, noTake: 0, noMove: false, out: false, oi: c.oi })),
     st: STALLS.map(s => ({ cr: s[4], dead: false })), storm: shuffle(STALLS.map((_, i) => i)), item: deck(), disc: [], reveal: null,
     cur: 0, first: 0, round: 1, phase: 'roll', dice: [], steps: 0, bonus: 0, last: -1, tries: 0, choice: null, win: null, queue: [], pl: {}, pid: 0,
-    log: [], final: false, over: null, teams: !!teams, ctrl: -1, moved: 0, again: 0, lcan: 0, mv: { k: 0, who: -1, path: [] }, flash: { k: 0, ids: [] }, seq: 0 };
+    log: [], final: false, over: null, teams: !!teams, t0: Date.now(), ctrl: -1, moved: 0, again: 0, lcan: 0, mv: { k: 0, who: -1, path: [] }, flash: { k: 0, ids: [] }, seq: 0 };
   FB = [];
   S.players.forEach(p => { for (let i = 0; i < 3; i++) p.hand.push(drawItem()); });
   // ai đổ cao nhất đi trước; hoà thì những người hoà đổ lại
@@ -664,12 +667,12 @@ function doAct(seat, a) {
       if (seat !== S.cur || S.choice || S.win || S.queue.length) return false;
       if (a.t === 'roll') {
         if (S.phase !== 'roll' || p.noMove) return false;
-        const d = d6(); S.dice = [d]; S.steps = d + S.bonus; S.phase = 'rolling';
+        const d = d6(); S.dice = [d]; S.steps = d + S.bonus; S.phase = 'rolling'; bump(p, 'rolls'); bump(p, 'dsum', d); if (d === 6) bump(p, 'six');
         log(`${p.name} đổ ra ${d}${S.bonus ? ` (+${S.bonus})` : ''}.`);
         S.queue.push({ t: 'win', type: 'roll', data: { seat, sh: 0 } }, { t: 'afterRoll' });
       } else if (a.t === 'shroll') {
         if (S.phase !== 'shelter') return false;
-        S.tries++; const d = d6(); S.dice = [d]; S.phase = 'shrolling';
+        S.tries++; const d = d6(); S.dice = [d]; S.phase = 'shrolling'; bump(p, 'rolls'); bump(p, 'dsum', d); if (d === 6) bump(p, 'six');
         log(`${p.name} đổ để thoát Lều: ra ${d}.`);
         S.queue.push({ t: 'win', type: 'roll', data: { seat, sh: 1 } }, { t: 'shCheck' });
       } else if (a.t === 'move') {
