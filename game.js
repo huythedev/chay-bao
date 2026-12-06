@@ -65,6 +65,9 @@ export const LOOKS = {
   gio: { n: 'Tí Gió', c: '#2f9e57' }, soc: { n: 'Bé Sóc', c: '#ee8a1f' }, meo: { n: 'Cô Mèo', c: '#8a59c4' },
   rua: { n: 'Ông Rùa', c: '#169c98' }, cu: { n: 'Chị Cú', c: '#2e67d1' }, gau: { n: 'Anh Gấu', c: '#d6403a' }};
 export const LK = Object.keys(LOOKS);
+// màu đội: c = màu cờ/nền, k = màu chữ trên nền sáng, fg = màu chữ trên nền c
+export const TEAMS = { 1: { n: 'Đỏ', c: '#e0443a', k: '#a8231b', fg: '#fff' }, 2: { n: 'Xanh', c: '#2b6fd6', k: '#1a4b9c', fg: '#fff' }, 3: { n: 'Vàng', c: '#f2b51c', k: '#8a5a00', fg: '#3d2a00' } };
+export const teamName = t => 'Đội ' + (TEAMS[t] ? TEAMS[t].n : t);
 
 // ---------- bản đồ ----------
 export const N = [], at = {};
@@ -550,7 +553,7 @@ function finish() {
     S.over = { tie: fin, mx }; log(`Hoà ${mx} thùng. Vào đua chung kết.`);
   } else {
     const w = alive().filter(q => teamOf(q) === top[0]).sort((a, b) => b.cr - a.cr)[0];
-    S.over = { win: w.i, team: S.teams ? top[0] : null, mx }; log(S.teams ? `Đội ${top[0]} thắng với ${mx} thùng!` : `${w.name} thắng với ${mx} thùng!`);
+    S.over = { win: w.i, team: S.teams ? top[0] : null, mx }; log(S.teams ? `${teamName(top[0])} thắng với ${mx} thùng!` : `${w.name} thắng với ${mx} thùng!`);
   }
 }
 function startFinal() {
