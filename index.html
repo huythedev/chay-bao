@@ -396,6 +396,7 @@ details.acct .err:empty{display:none}
 
 <script type="module">
 import * as G from './game.js';
+import {Talk} from './talk.js';
 const {STALLS,TT,N,ENTRIES,X,Y,VW,VH,LOOKS,LK,CARDS,SKILLS,SK,FERRY,MARKET,TENT,GW,GH,C,M}=G;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -411,6 +412,8 @@ const skTT=k=>!SKILLS[k]?"":`<span class="tt" data-tt="${esc(SKILLS[k].n+'|'+SKI
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms||2600);}
 function show(id){$('#'+id).classList.add('on');}
 function hide(id){$('#'+id).classList.remove('on');}
+// chat + voice chat trong phòng (talk.js); api() khai báo phía dưới
+const TALK=Talk({api:(op,extra)=>api(op,extra),toast,esc,looks:LOOKS});
 
 // ---------- vẽ ----------
 const GL={start:'<path d="M7 21V4h10l-2.5 4L17 12H7"/>',loc:'<path d="M4 5h16M6 9h12M8 13h8M10 17h5M11 21h2"/>',cay:'<path d="M4 20l9-9"/><circle cx="16" cy="8" r="5"/>',
@@ -791,6 +794,7 @@ function fitBoard(){
 addEventListener('resize',()=>{clearTimeout(fitBoard.t);fitBoard.t=setTimeout(fitBoard,80);});
 document.fonts&&document.fonts.ready.then(()=>fitBoard());
 function render(){
+  TALK.view(V,MODE==='net'&&!!NET.room);
   drawBoard();renderChips();renderMine();
   if(MODE==='net'&&V&&!V.S){renderLobby();show('lobby');}else hide('lobby');
   if(V&&V.S){renderPanel();renderOver();}else{homeMine();$('#panel').innerHTML='';}
@@ -873,8 +877,9 @@ async function joinRoom(name,room){
   MODE='net';clearTimeout(LT);LS=null;hide('home');
   try{history.replaceState(null,'','#'+room);}catch(e){}
   if(NET.es)NET.es.close();
+  TALK.reset();
   NET.es=new EventSource(`/events?room=${encodeURIComponent(room)}&cid=${encodeURIComponent(NET.cid)}`);
-  NET.es.onmessage=e=>{const d=JSON.parse(e.data);if(d.kicked)return kickedOut(d.kicked);setView(d);};
+  NET.es.onmessage=e=>{const d=JSON.parse(e.data);if(d.kicked)return kickedOut(d.kicked);if(TALK.event(d))return;setView(d);};
   // trình duyệt tự nối lại khi rớt mạng; nếu server trả lỗi (vừa khởi động lại) thì tự vào lại phòng
   NET.es.onerror=()=>{if(NET.es&&NET.es.readyState===2)retryJoin(name,room);};
   if(j.spectator)toast('Ván đang chơi hoặc phòng đã đủ người: bạn vào xem.');
