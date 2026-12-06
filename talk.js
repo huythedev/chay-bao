@@ -16,6 +16,8 @@ const ICON = {
   hide: '<path d="M4 5h16v11H9l-5 4z"/><path d="M3 3l18 18"/>',
 };
 const svg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const QUICK = ['👍', '😂', '😱', 'GG', 'Nhanh lên nào!', 'Ối dồi ôi'];
 
 const CSS = `
@@ -51,14 +53,18 @@ const CSS = `
 .tvb:disabled{opacity:.5;cursor:default}
 .tvn{font-size:13px;color:var(--mute)}
 .tvn.warn{color:#8a4b12}
-.tppl{display:flex;flex-wrap:wrap;gap:5px}
-.tpp{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:2px 10px 2px 4px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);transition:box-shadow .12s}
-.tpp i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#dcd3bf;color:#1f2a30}
+.tppl{display:grid;gap:4px;max-height:132px;overflow:auto}
+.tpp{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:3px 4px 3px 6px;font-size:14px;font-weight:600;color:var(--ink);transition:box-shadow .12s}
+.tpp>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#dcd3bf;color:#1f2a30}
+.tpp>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpp>span em{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
 .tpp.sp{box-shadow:0 0 0 3px #2fbf6a}
-.tpp.sp i{background:#2fbf6a;color:#fff}
-.tpp.mu i{background:#e3b5b0;color:#8a1d17}
-.tpp.me{cursor:default}
-.tpp.lm{opacity:.55;text-decoration:line-through}
+.tpp.sp>i{background:#2fbf6a;color:#fff}
+.tpp.mu>i{background:#e3b5b0;color:#8a1d17}
+.tpp.lm>span{opacity:.55}
+.tspk{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+.tspk:hover{border-color:var(--acc)}
+.tspk.on{background:#b3261e;border-color:#8a1d17;color:#fff}
 .tmsgs{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .tmsgs .empty{margin:auto;color:var(--mute);text-align:center;font-size:14px;max-width:240px}
 .tm{align-self:flex-start;max-width:85%;margin-top:6px}
@@ -124,9 +130,10 @@ export function Talk({ api, toast, esc, looks }) {
 
   let V = null, room = '', msgs = [], unread = 0, open = false, peekT = 0;
   // trạng thái voice của máy này
-  const VC = { on: false, joining: false, vid: '', stream: null, track: null, muted: false, listen: false, why: '', ice: [], ctx: null, list: [] };
+  const VC = { deaf: lsGet('cb-deaf', false), on: false, joining: false, vid: '', stream: null, track: null, muted: false, listen: false, why: '', ice: [], ctx: null, list: [] };
   const peers = new Map();   // vid → { pc, audio, cands: ICE tới trước khi có mô tả phiên }
-  const lmute = new Set();   // người mình tự tắt tiếng (chỉ máy này)
+  const lmute = new Set(lsGet('cb-vmute', []));   // người mình tự tắt tiếng voice (chỉ máy này, nhớ lại)
+  const saveLmute = () => lsSet('cb-vmute', [...lmute].slice(-50));
   const level = new Map();   // vid → đang nói?
   // ẩn tin nhắn của từng người (theo mã công khai trong phòng), nhớ trên máy này
   const cmute = new Set((() => { try { return JSON.parse(localStorage.getItem('cb-cmute') || '[]'); } catch (e) { return []; } })());
@@ -191,20 +198,24 @@ export function Talk({ api, toast, esc, looks }) {
       h += `<span class="tvn">${others.length ? `${others.length} người đang nói chuyện` : 'Chưa ai trong voice'}</span>`;
     } else {
       if (!VC.listen) h += `<button class="tvb ${VC.muted ? 'off' : 'alt'}" data-t="vmute" aria-pressed="${VC.muted}">${svg(VC.muted ? 'micOff' : 'mic')}${VC.muted ? 'Bật mic' : 'Tắt mic'}</button>`;
+      h += `<button class="tvb ${VC.deaf ? 'off' : 'alt'}" data-t="vdeaf" aria-pressed="${VC.deaf}" title="${VC.deaf ? 'Nghe lại mọi người' : 'Tắt tiếng tất cả mọi người trên máy bạn'}">${svg(VC.deaf ? 'volOff' : 'vol')}${VC.deaf ? 'Bật loa' : 'Tắt loa'}</button>`;
       h += `<button class="tvb alt" data-t="vleave">${svg('hang')}Rời voice</button>`;
     }
     h += '</div>';
     if (VC.on && VC.listen) h += `<p class="tvn warn" style="margin:0">Đang chỉ nghe: ${esc(VC.why)}</p>`;
+    if (VC.on && VC.deaf) h += `<p class="tvn warn" style="margin:0">Loa đang tắt: bạn không nghe thấy ai.</p>`;
     if (list.length) h += `<div class="tppl">${list.map(x => {
       const me = x.vid === V.me, sp = level.get(me ? 'me' : x.vid) && !x.muted, lm = lmute.has(x.vid);
-      const tip = me ? 'Bạn' : lm ? `Bấm để nghe lại ${x.name}` : `Bấm để tắt tiếng ${x.name} (chỉ trên máy bạn)`;
-      return `<button type="button" class="tpp${sp ? ' sp' : ''}${x.muted ? ' mu' : ''}${me ? ' me' : ''}${lm ? ' lm' : ''}" data-t="${me ? '' : 'lmute'}" data-vid="${esc(x.vid)}" title="${esc(tip)}"><i>${svg(x.muted ? 'micOff' : lm ? 'volOff' : 'mic', 13)}</i>${esc(x.name)}${me ? ' (bạn)' : ''}</button>`;
+      const state = x.muted ? 'tắt mic' : sp ? 'đang nói' : '';
+      return `<div class="tpp${sp ? ' sp' : ''}${x.muted ? ' mu' : ''}${me ? ' me' : ''}${lm ? ' lm' : ''}" data-vid="${esc(x.vid)}"><i>${svg(x.muted ? 'micOff' : 'mic', 14)}</i><span>${esc(x.name)}${me ? ' (bạn)' : ''}${state ? ` <em>· ${state}</em>` : ''}</span>`
+        + (me ? '' : `<button type="button" class="tspk${lm ? ' on' : ''}" data-t="lmute" data-vid="${esc(x.vid)}" aria-pressed="${lm}" title="${lm ? `Nghe lại ${esc(x.name)}` : `Tắt tiếng ${esc(x.name)} (chỉ trên máy bạn)`}">${svg(lm ? 'volOff' : 'vol', 14)}${lm ? 'Đã tắt' : 'Tắt tiếng'}</button>`)
+        + '</div>';
     }).join('')}</div>`;
     box.innerHTML = h;
     // chỉ báo trên nút nổi
     const vi = $('#tvi');
-    vi.className = 'vi' + (list.length ? ' on' : '') + (VC.on ? (VC.muted || VC.listen ? ' muted' : ' live') : '');
-    vi.innerHTML = list.length ? `${svg(VC.on && VC.muted ? 'micOff' : VC.on ? 'mic' : 'head', 14)}${list.length}` : '';
+    vi.className = 'vi' + (list.length ? ' on' : '') + (VC.on ? (VC.muted || VC.listen || VC.deaf ? ' muted' : ' live') : '');
+    vi.innerHTML = list.length ? `${svg(VC.on && VC.deaf ? 'volOff' : VC.on && VC.muted ? 'micOff' : VC.on ? 'mic' : 'head', 14)}${list.length}` : '';
   }
   function paintLevels() { // đổi viền "đang nói" mà không vẽ lại cả khung
     root.querySelectorAll('.tpp').forEach(b => {
@@ -251,7 +262,7 @@ export function Talk({ api, toast, esc, looks }) {
   }
   function newPeer(vid) {
     const pc = new RTCPeerConnection({ iceServers: VC.ice });
-    const audio = document.createElement('audio'); audio.autoplay = true; audio.playsInline = true; audio.muted = lmute.has(vid); audioBox.appendChild(audio);
+    const audio = document.createElement('audio'); audio.autoplay = true; audio.playsInline = true; audio.muted = lmute.has(vid) || VC.deaf; audioBox.appendChild(audio);
     const p = { pc, audio, cands: [] };
     pc.onicecandidate = e => { if (e.candidate) sig(vid, { c: e.candidate.toJSON() }); };
     pc.ontrack = e => {
@@ -360,6 +371,7 @@ export function Talk({ api, toast, esc, looks }) {
     Object.assign(VC, { on: false, joining: false, vid: '', stream: null, track: null, listen: false, why: '', ctx: null });
   }
   async function leaveVoice() { stopVoice(); renderVoice(); await api('voice', { on: false }); }
+  function applyMute() { for (const [vid, p] of peers) p.audio.muted = VC.deaf || lmute.has(vid); }
   function toggleMute() {
     if (!VC.on || VC.listen) return;
     VC.muted = !VC.muted; if (VC.track) VC.track.enabled = !VC.muted;
@@ -376,14 +388,15 @@ export function Talk({ api, toast, esc, looks }) {
     if (t === 'vjoin') return joinVoice();
     if (t === 'vleave') return leaveVoice();
     if (t === 'vmute') return toggleMute();
+    if (t === 'vdeaf') { VC.deaf = !VC.deaf; lsSet('cb-deaf', VC.deaf); applyMute(); toast(VC.deaf ? 'Đã tắt loa: bạn không nghe thấy ai trong voice.' : 'Đã bật loa.'); return renderVoice(); }
     if (t === 'cmute' || t === 'cunmute') {
       const p = b.dataset.p; if (t === 'cmute') cmute.add(p); else cmute.delete(p); saveCmute();
       if (t === 'cmute') toast(`Đã ẩn tin nhắn của ${cname.get(p) || 'người này'}. Bấm tên ở đầu khung chat để hiện lại.`);
       renderMsgs(); return;
     }
     if (t === 'lmute') {
-      const vid = b.dataset.vid; if (lmute.has(vid)) lmute.delete(vid); else lmute.add(vid);
-      const p = peers.get(vid); if (p) p.audio.muted = lmute.has(vid);
+      const vid = b.dataset.vid; if (lmute.has(vid)) lmute.delete(vid); else lmute.add(vid); saveLmute();
+      applyMute();
       return renderVoice();
     }
   });
@@ -430,7 +443,7 @@ export function Talk({ api, toast, esc, looks }) {
     },
     reset() {
       if (VC.on) stopVoice();
-      room = ''; V = null; msgs = []; unread = 0; lmute.clear(); badge(); setOpen(false);
+      room = ''; V = null; msgs = []; unread = 0; badge(); setOpen(false);
       $('#tmsgs').innerHTML = ''; root.hidden = true; document.body.classList.remove('has-talk');
     },
   };

@@ -31,7 +31,7 @@ h1{font:800 40px/1.05 'Baloo 2',system-ui,sans-serif;margin:0}
 @media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}
   #panel{display:flex;flex-direction:column}
   #panel>.spect,#panel>.watch{order:0}
-  #panel>.hint,#panel>.tbar,#panel>.box,#panel>.acts{order:1}
+  #panel>.turn,#panel>.hint,#panel>.tbar,#panel>.box,#panel>.acts{order:1}
   #panel>#mineSlot{order:2}
   #panel>.plist,#panel>.teams{order:3}
   #panel>.prefs{order:4}#panel>details{order:5}}
@@ -57,8 +57,11 @@ h1{font:800 40px/1.05 'Baloo 2',system-ui,sans-serif;margin:0}
 #roll.on{display:flex}
 #roll.gone{opacity:0}
 #roll .die{width:clamp(90px,14vw,150px);height:clamp(90px,14vw,150px);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
-#roll .die.spin{animation:tumble .16s linear infinite}
-#roll .die.land{animation:land .35s ease-out}
+#roll .die.shake{animation:shake .7s ease-in-out}
+#roll .die.flip{animation:flip .42s cubic-bezier(.3,1.5,.5,1)}
+#roll.chg .die{filter:drop-shadow(0 0 12px #a46cf0) drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+#roll.chg::before{content:'Đổi';position:absolute;top:-6px;left:50%;transform:translate(26px,0) rotate(10deg);z-index:1;background:#7b3fd1;color:#fff;font:800 16px/1 'Baloo 2',system-ui,sans-serif;padding:5px 10px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#roll.chg p b{color:#d9b8ff}
 #roll p{margin:0;background:rgba(20,30,36,.93);color:#fff;border-radius:12px;padding:6px 14px;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;text-align:center;max-width:90%}
 #roll p b{color:#ffd29a;font-size:26px}
 #storm{position:absolute;inset:0;display:none;overflow:hidden}
@@ -89,9 +92,10 @@ h1{font:800 40px/1.05 'Baloo 2',system-ui,sans-serif;margin:0}
 .pc .stamp{position:absolute;right:10px;top:46%;transform:rotate(-12deg);border:4px solid #c62f2f;color:#c62f2f;background:rgba(255,250,240,.85);font:800 26px/1 'Baloo 2',system-ui,sans-serif;padding:4px 10px;border-radius:10px;letter-spacing:.04em}
 @keyframes pin{from{opacity:0;transform:translate(-50%,-38%) scale(.85)}}
 @keyframes fin{from{opacity:0;transform:translateY(-8px)}}
-@keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}10%{transform:translate(-14px,-6px) rotate(-16deg)}25%{transform:translate(12px,-14px) rotate(14deg)}40%{transform:translate(-10px,-4px) rotate(-12deg)}55%{transform:translate(10px,-10px) rotate(10deg)}70%{transform:translate(-6px,-2px) rotate(-6deg)}85%{transform:translate(4px,-4px) rotate(4deg)}}
+@keyframes flip{0%{transform:perspective(400px) rotateY(90deg) scale(.8)}60%{transform:perspective(400px) rotateY(-10deg) scale(1.12)}100%{transform:perspective(400px) rotateY(0) scale(1)}}
 @keyframes land{0%{transform:scale(1.25)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){#roll .die.spin,#roll .die.land{animation:none}}
+@media(prefers-reduced-motion:reduce){#roll .die.shake,#roll .die.flip{animation:none}}
 /* vùng của mình dưới bàn */
 .mine{background:var(--paper);border-radius:14px;margin-top:6px;padding:10px 12px;display:grid;gap:8px}
 .mine[hidden]{display:none}
@@ -362,6 +366,28 @@ details.acct .err:empty{display:none}
 .copt:focus-visible,.cpass:focus-visible{outline:3px solid #2e67d1;outline-offset:2px}
 #cut .pref{margin:0}
 body.cutting #talk{bottom:calc(var(--cuth,0px) + 28px)}
+body.cutting{padding-bottom:calc(var(--cuth,0px) + 24px)}
+.cutcd.low b{color:#c62f2f}
+.cutopts.ch{flex-wrap:wrap;overflow:visible}
+.copt.cho{width:auto;min-height:48px;max-width:100%;justify-content:center;padding:6px 14px}
+.copt.cho b{font-size:17px}
+.cutopts.ch .cpass{min-width:0;min-height:48px}
+.cutmain{display:flex;flex-wrap:wrap;gap:8px}
+.cutmain .btn{flex:1 1 180px}
+#cut.min .cutmain{display:none}
+/* thẻ lượt hiện tại (đầu bảng bên phải) — cùng kiểu với khung nổi */
+.turn{background:#fff;border:2px solid var(--line);border-left:7px solid var(--pc,#1f2a30);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.turn.me{border-color:var(--acc);border-left-color:var(--pc);background:#fff4ec}
+.turn .thd{display:flex;align-items:center;gap:10px}
+.turn .av{width:42px;height:42px;border-radius:50%;background:var(--paper);border:2.5px solid var(--pc,#1f2a30);display:grid;place-items:center;flex:none}
+.turn .tn{flex:1;font:800 20px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--pc,#1f2a30);overflow-wrap:anywhere}
+.turn .tn small{display:block;font:700 11px/1.3 'Be Vietnam Pro',system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.turn .tbody{display:flex;align-items:flex-start;gap:10px}
+.turn .tbody p{margin:0;font-size:14px;line-height:1.4;flex:1}
+.turn .tbody .st{font-size:14px}
+.turn .cutdie{width:40px;height:40px}
+.turn .cutcd b{font-size:26px}
+.turnme{margin:0;font-size:13px;font-weight:700;color:#a8461a}
 body.cutting .tpanel{max-height:calc(100vh - var(--cuth,0px) - 56px)}
 .cutmin{flex:none;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .cutmin:hover{border-color:var(--acc)}
@@ -623,10 +649,10 @@ function playersHTML(S,me){
     h+=`<div class="pcard${cur?' cur':''}" style="--pc:${LOOKS[q.look].c}">${avatar(q.look,40)}
       <div class="pm"><div class="pnm">${rkName(q.name,seatInfo(q))}${isMe?' <i class="tg me">bạn</i>':''}${q.bot?' <i class="tg">máy</i>':''}${S.teams?` <i class="tg">Đội ${q.team}</i>`:''}${lead?' <i class="tg lead" title="Đang dẫn đầu">dẫn đầu</i>':''}</div>
       <div class="psk">${skTT(q.sk)}${q.skOn?'':' <span class="used">(đã dùng)</span>'}</div>
-      ${badges(q).length||cur||(S.tdlLeft&&S.tseat===q.i)?`<div class="pbd">${cur?'<i class="bd now">Đang tới lượt</i>':''}${S.tdlLeft&&S.tseat===q.i?`<i class="bd tdl">⏱ <span data-tdl>${Math.ceil(tdlRem()/1000)}</span>s</i>`:''}${badges(q).map(b=>`<i class="bd">${b}</i>`).join('')}</div>`:''}</div>
+      ${badges(q).length||cur?`<div class="pbd">${cur?'<i class="bd now">Đang tới lượt</i>':''}${badges(q).map(b=>`<i class="bd">${b}</i>`).join('')}</div>`:''}</div>
       <div class="pst"><span title="Thùng đang giữ">${crateIco}<b>${q.cr}</b></span><span title="Số vật phẩm trên tay">${cardIco}<b class="c">${q.hand.length}</b></span></div>${bumpHTML(q.i)}
       ${MODE==='replay'&&q.hand.length?`<div class="rhand">${q.hand.map(k=>CARDS[k]?`<span data-tt="${esc(CARDS[k].n+'|'+CARDS[k].d)}">${esc(CARDS[k].n)}</span>`:'').join('')}</div>`:''}
-      ${cur&&S.dice.length?`<div class="pdice">${S.dice.map(dieSVG).join('')}</div>`:''}</div>`;
+      </div>`;
   });
   h+='</div>';
   if(S.teams){const sc=G.scores(S);h+=`<small class="teams">Tổng theo đội: ${[...sc].map(([t,v])=>`Đội ${t}: <b>${v}</b>`).join(' · ')}</small>`;}
@@ -637,86 +663,110 @@ function renderPanel(){
   const S=V.S;homeMine();
   if(!S){$('#panel').innerHTML='<p class="hint">Chưa có ván nào.</p>';return;}
   const o=V.opt||{},cur=S.players[S.cur],me=V.pi>=0?S.players[V.pi]:null;
-  let h=watchHTML()+playersHTML(S,me);
-  const ht=hintText(S,o,me);if(ht)h+=`<p class="hint">${esc(ht)}</p>`;
-  if(me&&S.tdlLeft&&S.tseat===me.i&&!S.over)h+=`<div class="tbar"><span>Còn <b data-tdl>${Math.ceil(tdlRem()/1000)}</b> giây, hết giờ máy sẽ làm thay bước này.</span><div class="bar"><i data-tdlb style="width:${tdlRem()/G.TURN_MS*100}%"></i></div></div>`;
-  if(S.choice&&o.choice){
-    h+=`<div class="box"><p>${esc(S.choice.prompt)}</p><div class="opts">${S.choice.opts.map(x=>`<button class="opt${x.v==='x'?' pass':''}" data-act="opt" data-v="${esc(JSON.stringify(x.v))}">${esc(x.label)}</button>`).join('')}</div>${S.choice.opts.some(x=>x.node!=null||x.stall!=null)?'<small>Cũng có thể bấm vào ô hoặc sạp đang sáng trên bàn.</small>':''}</div>`;
-  } else if(S.win&&V.wopts&&V.wopts.length){ // nút phản ứng nằm ở khung nổi dưới màn hình (renderCut)
-    h+=`<div class="box"><p>${winText(S,S.win)}</p><small>Bạn có thể phản ứng: chọn ở khung phía dưới màn hình. Còn <b data-cd>${Math.ceil(remain()/1000)}</b> giây.</small></div>`;
-  } else if(S.win){
-    h+=`<div class="box wait"><p>${winText(S,S.win)}</p><small>Đang chờ người khác phản ứng… <b data-cd>${Math.ceil(remain()/1000)}</b> giây</small></div>`;
-  } else if(holdRem()>0){
-    const mine=(S.holdW||[]).filter(i=>MODE==='local'?S.players[i]&&!S.players[i].bot:me&&i===me.i);
-    const bar=`<small>Còn <b data-cd>${Math.ceil(holdRem()/1000)}</b> giây.</small><div class="bar"><i data-cdb style="width:${holdRem()/G.HOLD_MS*100}%"></i></div>`;
-    if(mine.length)h+=`<div class="box"><p><b>${esc(cur.name)}</b> vừa đổ ra <b>${S.steps}</b>. Muốn chen vào (Đóng Cửa, Khoá Chân…) thì chọn ở khung phía dưới màn hình, trước khi ${esc(cur.name)} đi.</p>${bar}</div>`;
-    else h+=`<div class="box wait"><p>Đang chờ người khác xem có dùng bài không…</p>${bar}</div>`;
-  } else if(me&&me.i===S.cur&&!S.over){
-    let a='';
-    if(o.roll)a+=`<button class="btn hot" data-act="do" data-t="roll">Đổ xí ngầu</button>`;
-    if(o.shroll)a+=`<button class="btn hot" data-act="do" data-t="shroll">Đổ để thoát Lều</button>`;
-    if(S.phase==='move'&&o.reach&&o.reach.length)a+=`<span class="chip" style="color:var(--ink);border-color:var(--line);background:#fff">Số bước: <b style="color:#c9551f">${S.steps}</b></span>`;
-    if(o.end)a+=`<button class="btn" data-act="do" data-t="end">Kết thúc lượt</button>`;
-    if(a)h+=`<div class="acts">${a}</div>`;
-  }
+  let h;
+  // lượt hiện tại + đồng hồ; nút bấm của mình nằm ở khung nổi dưới màn hình (renderCut)
+  h=watchHTML()+turnHTML(S,o,me)+playersHTML(S,me);
   h+='<div id="mineSlot"></div>';
   if(me)h+=`<div class="prefs"><label class="pref"><input type="checkbox" data-act="pref" data-k="muteSk" data-inv="1" data-seat="${me.i}" ${me.muteSk?'':'checked'}> Hỏi ${MODE==='local'?esc(me.name):'mình'} dùng kỹ năng khi người khác đang chơi</label><label class="pref"><input type="checkbox" data-act="pref" data-k="auto" data-seat="${me.i}" ${me.auto?'checked':''}> Tự bỏ qua lượt phản ứng (vẫn hỏi khi mình bị nhắm vào hoặc dừng ở ô xấu)</label></div>`;
   h+=`<details${legOpen?' open':''} data-leg><summary>Chú thích các ô</summary><div class="legend">${LEGEND}</div></details>`;
   $('#panel').innerHTML=h;
 }
-// ---------- khung can thiệp (nổi dưới màn hình) ----------
-// ai đó vừa đổ xí ngầu / vừa dùng bài / vừa lấy thùng…: hiện mặt xí ngầu, đồng hồ và các lá mình chen vào được,
-// để không phải tìm nút trong bảng bên phải (trên điện thoại bảng đó nằm tít dưới bàn)
+// ---------- đồng hồ dùng chung (khung nổi + thẻ lượt) ----------
+// trả về [còn lại ms, tổng ms, thuộc tính số, thuộc tính thanh] của đồng hồ đang chạy
+function clockOf(S){
+  if(S.win)return [remain(),G.WIN_MS,'data-cd','data-cdb'];
+  if(holdRem()>0)return [holdRem(),G.HOLD_MS,'data-cd','data-cdb'];
+  if(S.tdlLeft)return [tdlRem(),G.TURN_MS,'data-tdl','data-tdlb'];
+  return null;
+}
+const clockHTML=c=>c?`<div class="cutcd"><b ${c[2]}>${Math.ceil(c[0]/1000)}</b><small>giây</small></div>`:'';
+const clockBar=c=>c?`<div class="bar"><i ${c[3]} style="width:${c[0]/c[1]*100}%"></i></div>`:'';
+const dieShown=S=>S.dice&&S.dice[0]&&['rolling','shrolling','move','after','resolving'].includes(S.phase)?S.dice[0]:0;
+
+// ---------- khung "việc của bạn" (nổi dưới màn hình) ----------
+// mọi lúc cần mình bấm gì đều hiện ở đây, cùng một kiểu: chọn mục tiêu/ô, phản ứng khi người khác vừa làm gì,
+// chen vào sau khi họ đổ, đổ xí ngầu / kết thúc lượt. Trên điện thoại bảng bên phải nằm tít dưới bàn nên rất cần.
 function renderCut(){
   const el=$('#cut'),S=V&&V.S,o=(V&&V.opt)||{};
   const off=()=>{el.hidden=true;el.innerHTML='';document.body.classList.remove('cutting');};
-  if(!S||S.over||MODE==='replay'||S.choice)return off();
-  const me=V.pi>=0?S.players[V.pi]:null,w=S.win,hold=holdRem()>0;
-  const rollW=w&&w.type==='roll';
-  // ai là "người vừa làm": người đổ / người lấy thùng / người dùng bài
-  let actor=S.cur;
-  if(w){const d=w.data||{};actor=w.type==='card'?(S.pl[d.pid]||{}).seat??S.cur:d.seat??S.cur;}
-  const A=S.players[actor]||S.players[S.cur];
-  // các lựa chọn của mình
-  let groups=[],pass='',auto='';
-  if(w&&V.wopts&&V.wopts.length){
+  if(!S||S.over||MODE==='replay')return off();
+  const me=V.pi>=0?S.players[V.pi]:null,w=S.win,hold=holdRem()>0,clk=clockOf(S);
+  const rollW=w&&w.type==='roll',cur=S.players[S.cur];
+  const card=(x)=>`<button class="copt${x.sk?' sk':''}" ${x.attrs} data-tt="${esc(x.n+'|'+x.d)}"><span class="k">${x.sk?'Kỹ năng':'Vật phẩm'}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`;
+  let actor=cur,title='',groups=[],act=false,key='',body='',die=0;
+  if(S.choice){
+    if(!o.choice)return off(); // người khác đang chọn: thẻ lượt bên phải đã ghi
+    const ch=S.choice,onBoard=ch.opts.some(x=>x.node!=null||x.stall!=null);
+    actor=S.players[ch.seat]||cur;act=true;key=`ch|${S.round}|${S.cur}|${ch.act}|${ch.prompt}`;
+    title=`${esc(ch.prompt)}${onBoard?'<small>Bấm một lựa chọn bên dưới, hoặc bấm thẳng vào ô / sạp đang sáng trên bàn.</small>':''}`;
+    body=`<div class="cutopts ch">${ch.opts.map(x=>x.v==='x'||x.v===-1&&/Không|Ở lại/.test(x.label)?`<button class="cpass" data-act="opt" data-v="${esc(JSON.stringify(x.v))}">${esc(x.label)}</button>`
+      :`<button class="copt cho" data-act="opt" data-v="${esc(JSON.stringify(x.v))}"><b>${esc(x.label)}</b></button>`).join('')}</div>`;
+  } else if(w&&V.wopts&&V.wopts.length){
+    const d=w.data||{};actor=S.players[w.type==='card'?(S.pl[d.pid]||{}).seat??S.cur:d.seat??S.cur]||cur;act=true;key=`w|${S.round}|${S.cur}|${w.type}|${w.dl}`;
     groups=V.wopts.map(x=>({seat:x.seat,opts:x.react.map(r=>{const dd=r.kind==='card'?CARDS[S.players[x.seat].hand[r.ref]]:SKILLS[r.ref];
       return {sk:r.kind==='skill',n:dd?dd.n:r.label,d:dd?dd.d:'',attrs:`data-act="react" data-seat="${x.seat}" data-kind="${r.kind}" data-ref="${esc(r.ref)}"`};}),
       pass:`<button class="cpass" data-act="pass" data-seat="${x.seat}">Bỏ qua</button>`,
       auto:`<label class="pref"><input type="checkbox" data-act="pref" data-k="auto" data-seat="${x.seat}"> Từ giờ tự bỏ qua (vẫn hỏi khi ${MODE==='local'?esc(S.players[x.seat].name):'mình'} bị nhắm vào hoặc dừng ở ô xấu)</label>`}));
-  } else if(!w&&hold){
+    if(rollW&&!d.sh){die=S.dice[0];title=`<b>${esc(actor.name)}</b> vừa đổ ra ${S.dice[0]} <span class="st">→ đi ${S.steps} bước</span><small>${S.peek&&S.peek.length?`Ô viền đứt trên bàn là chỗ ${esc(actor.name)} sắp tới. `:''}Muốn đổi xí ngầu hay chặn lượt này thì chọn ngay bên dưới.</small>`;}
+    else{if(rollW)die=S.dice[0];title=`${winText(S,w)}<small>Bạn có muốn phản ứng không?</small>`;}
+  } else if(!w&&hold&&(S.holdW||[]).some(i=>MODE==='local'?S.players[i]&&!S.players[i].bot:me&&i===me.i)){
     const mine=(S.holdW||[]).filter(i=>MODE==='local'?S.players[i]&&!S.players[i].bot:me&&i===me.i);
+    act=true;die=S.dice[0];key=`h|${S.round}|${S.cur}|${S.steps}`;
+    title=`<b>${esc(cur.name)}</b> vừa đổ ra ${S.dice[0]} <span class="st">→ đi ${S.steps} bước</span><small>Ô viền đứt là chỗ ${esc(cur.name)} sắp tới. Muốn chen vào (Khoá Chân, Đóng Cửa…) thì dùng ngay, trước khi họ đi.</small>`;
     groups=mine.map(i=>{const opts=[];
       if(me&&i===me.i){me.hand.forEach((k,j)=>{if(o.cards&&o.cards[j]&&CARDS[k])opts.push({sk:false,n:CARDS[k].n,d:CARDS[k].d,attrs:`data-act="card" data-i="${j}"`});});
         if(o.skill&&SKILLS[me.sk])opts.push({sk:true,n:SKILLS[me.sk].n,d:SKILLS[me.sk].d,attrs:'data-act="skill"'});}
       return {seat:i,opts,pass:`<button class="cpass" data-act="hpass" data-seat="${i}">Không dùng,<br>cho đi luôn</button>`,auto:''};});
-  }
-  const act=groups.length>0;
-  // không phải việc của mình: chỉ hiện bản thu gọn khi có người vừa đổ xí ngầu (cho mọi người cùng thấy)
-  if(!act&&!(rollW&&!w.data.sh)&&!(hold&&!w))return off();
-  const rollish=rollW||(!w&&hold);
-  const isMe=me&&A&&A.i===me.i&&MODE==='net';
-  let title;
-  if(rollish){const sh=w&&w.data.sh;
-    title=`<b>${isMe?'Bạn':esc(A.name)}</b> vừa đổ ra ${S.dice[0]}${sh?' để thoát Lều':` <span class="st">→ đi ${S.steps} bước</span>`}`;
-    title+=`<small>${act?(S.peek&&S.peek.length?`Ô viền đứt trên bàn là chỗ ${esc(A.name)} sắp tới. `:'')+'Muốn đổi xí ngầu hay chặn lượt này thì chọn ngay bên dưới.'
-      :isMe?'Đợi chút: người khác đang xem có chen vào không, rồi bạn mới được đi.':`Đang chờ xem có ai chen vào không… Ô viền đứt là chỗ ${esc(A.name)} sắp tới.`}</small>`;
-  } else title=`${winText(S,w)}<small>Bạn có muốn phản ứng không?</small>`;
-  const full=w?G.WIN_MS:G.HOLD_MS,rem=w?remain():holdRem();
-  // thu gọn được (để nhìn các ô ở mép dưới bàn); mỗi lần phản ứng mới thì mở lại
-  const key=`${S.round}|${S.cur}|${w?w.type+'|'+w.dl:'hold|'+S.steps}`;
+  } else if(me&&me.i===S.cur&&!w&&!S.queue&&['roll','shelter','after','move'].includes(S.phase)&&!hold){
+    // lượt của mình: nút chính nằm luôn ở đây
+    act=true;key=`t|${S.round}|${S.cur}|${S.phase}`;die=dieShown(S);
+    const you=MODE==='local'?esc(me.name):'bạn';
+    if(S.phase==='move'){
+      title=`${MODE==='local'?esc(me.name)+': ':''}Đi ${S.steps} bước<small>Bấm vào một ô đang sáng trên bàn (hướng nào cũng được, không quay đầu).</small>`;
+      act=false; // chỉ là lời nhắc, không có nút
+    } else {
+      title={roll:`Lượt của ${you}<small>Dùng vật phẩm trong tay nếu muốn, rồi đổ xí ngầu.</small>`,
+        shelter:`${MODE==='local'?esc(me.name)+' đang':'Bạn đang'} kẹt trong Lều<small>Đổ ra 5 hoặc 6 thì thoát (lần ${S.tries+1}/2).</small>`,
+        after:`Xong bước đi<small>Dùng thêm vật phẩm nếu muốn, rồi kết thúc lượt.</small>`}[S.phase];
+      body=`<div class="cutmain">${o.roll?'<button class="btn hot big" data-act="do" data-t="roll">Đổ xí ngầu</button>':''}${o.shroll?'<button class="btn hot big" data-act="do" data-t="shroll">Đổ để thoát Lều</button>':''}${o.end?'<button class="btn big" data-act="do" data-t="end">Kết thúc lượt</button>':''}</div>`;
+      if(!o.roll&&!o.shroll&&!o.end)return off();
+    }
+  } else if((rollW&&!w.data.sh)||(!w&&hold)){
+    // việc của người khác: chỉ hiện bản thu gọn khi có người vừa đổ (để ai cũng thấy số)
+    actor=rollW?S.players[w.data.seat]||cur:cur;die=S.dice[0];key=`v|${S.round}|${S.cur}|${S.steps}`;
+    const isMe=me&&actor.i===me.i&&MODE==='net';
+    title=`<b>${isMe?'Bạn':esc(actor.name)}</b> vừa đổ ra ${S.dice[0]} <span class="st">→ đi ${S.steps} bước</span><small>${isMe?'Đợi chút: người khác đang xem có chen vào không, rồi bạn mới được đi.':`Đang chờ xem có ai chen vào không… Ô viền đứt là chỗ ${esc(actor.name)} sắp tới.`}</small>`;
+  } else return off();
+  // thu gọn được (để nhìn các ô ở mép dưới bàn); mỗi lần có việc mới thì mở lại
   const min=act&&renderCut.min===key;renderCut.key=key;
-  const minBtn=act?`<button class="cutmin" data-act="cutmin" aria-label="${min?'Mở rộng':'Thu gọn'} khung phản ứng" aria-expanded="${!min}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:'';
-  let h=`<div class="cuthd"><div class="av" style="--pc:${LOOKS[A.look].c}">${avatar(A.look,36)}</div>${rollish&&S.dice&&S.dice[0]?`<div class="cutdie">${dieSVG(S.dice[0])}</div>`:''}<div class="cutt">${title}</div><div class="cutcd"><b data-cd>${Math.ceil(rem/1000)}</b><small>giây</small></div>${minBtn}</div>`;
-  h+=`<div class="bar"><i data-cdb style="width:${rem/full*100}%"></i></div>`;
+  const minBtn=act?`<button class="cutmin" data-act="cutmin" aria-label="${min?'Mở rộng':'Thu gọn'} khung" aria-expanded="${!min}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:'';
+  let h=`<div class="cuthd"><div class="av" style="--pc:${LOOKS[actor.look].c}">${avatar(actor.look,36)}</div>${die?`<div class="cutdie">${dieSVG(die)}</div>`:''}<div class="cutt">${title}</div>${clockHTML(clk)}${minBtn}</div>${clockBar(clk)}`;
   groups.forEach(g=>{
     if(groups.length>1||MODE==='local')h+=`<p class="cutwho" style="color:${LOOKS[S.players[g.seat].look].c}">${esc(S.players[g.seat].name)}</p>`;
-    h+=`<div class="cutopts">${g.opts.map(x=>`<button class="copt${x.sk?' sk':''}" ${x.attrs} data-tt="${esc(x.n+'|'+x.d)}"><span class="k">${x.sk?'Kỹ năng':'Vật phẩm'}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join('')}${g.pass}</div>${g.auto}`;
+    h+=`<div class="cutopts">${g.opts.map(card).join('')}${g.pass}</div>${g.auto}`;
   });
-  const pop=el.hidden&&renderCut.shown!==key;renderCut.shown=key; // chỉ trượt vào khi có lượt phản ứng mới
+  h+=body;
+  const pop=el.hidden&&renderCut.shown!==key;renderCut.shown=key; // chỉ trượt vào khi có việc mới
   el.className=(act?'act':'wait')+(min?' min':'')+(pop||el.classList.contains('pop')&&!el.hidden?' pop':'');el.innerHTML=h;el.hidden=false;
   document.body.classList.add('cutting');
   document.body.style.setProperty('--cuth',el.offsetHeight+'px');
+}
+// ---------- thẻ "lượt hiện tại" ở đầu bảng bên phải ----------
+function turnHTML(S,o,me){
+  if(S.over)return `<div class="turn over"><div class="cutt">Ván đã kết thúc.</div></div>`;
+  const cur=S.players[S.cur],isMe=me&&me.i===cur.i,clk=clockOf(S),die=dieShown(S);
+  const mineCut=$('#cut')&&!$('#cut').hidden&&$('#cut').classList.contains('act');
+  let sub;
+  if(S.choice)sub=o.choice?`Bạn cần chọn: ${esc(S.choice.prompt)}`:esc(hintText(S,o,me));
+  else if(S.win){const can=o.inWin||(V.wopts&&V.wopts.length);sub=S.win.type==='roll'&&!S.win.data.sh?(can?'Bạn có thể đổi xí ngầu hoặc chặn lượt này.':'Đang chờ người khác phản ứng…'):`${winText(S,S.win)} ${can?'Bạn có thể phản ứng.':'Đang chờ phản ứng…'}`;}
+  else if(holdRem()>0)sub=`Đang chờ xem có ai chen vào trước khi ${isMe?'bạn':esc(cur.name)} đi…`;
+  else sub=esc(hintText(S,o,me));
+  const who=S.choice&&S.tdlLeft&&S.tseat!=null&&S.tseat!==cur.i?S.players[S.tseat]:null;
+  const steps=die&&['rolling','move'].includes(S.phase)&&S.steps?`<span class="st">→ ${S.steps} bước</span> `:'';
+  return `<div class="turn${isMe?' me':''}" style="--pc:${LOOKS[cur.look].c}">
+    <div class="thd"><div class="av">${avatar(cur.look,34)}</div><div class="tn"><small>Đang tới lượt</small>${isMe&&MODE==='net'?'Bạn':esc(cur.name)}${cur.bot?' <i class="tg">máy</i>':''}</div>${clockHTML(clk)}</div>
+    <div class="tbody">${die?`<div class="cutdie">${dieSVG(die)}</div>`:''}<p>${steps}${sub}${who?` (đang chờ ${esc(who.name)})`:''}</p></div>
+    ${clockBar(clk)}${mineCut?'<p class="turnme">↓ Việc của bạn nằm ở khung phía dưới màn hình.</p>':''}</div>`;
 }
 // lá vừa vào tay mình: sáng lên vài giây (lá mới nằm cuối tay)
 function freshAt(seat,i,hand){if(fresh.seat!==seat)return '';const age=Date.now()-fresh.at;if(age>4000)return '';
@@ -822,17 +872,24 @@ function showPlay(S,who,isCard,name,tgNames){
 function stampPlay(name){const el=$('#play');if(!el.classList.contains('on'))return;const h=el.querySelector('h3');if(!h||h.textContent!==name||el.querySelector('.stamp'))return;
   el.querySelector('.pc').insertAdjacentHTML('beforeend','<div class="stamp">BỊ HUỶ</div>');clearTimeout(showPlay.t);clearTimeout(showPlay.t2);
   showPlay.t=setTimeout(()=>el.classList.add('gone'),2600);showPlay.t2=setTimeout(()=>{el.classList.remove('on','gone');bothFX();},3050);}
+// xí ngầu lớn giữa bàn. Lúc lắc chỉ hiện mặt "?" (không nháy số ngẫu nhiên, đỡ nhầm là đã ra số đó),
+// rồi lật ra số thật. Bị đổi bằng bài/kỹ năng thì lật từ số cũ sang số mới, có nhãn "Đổi".
+const DIE_Q='<rect x="2" y="3" width="36" height="35" rx="8" fill="#c9b78f"/><rect x="2" y="1" width="36" height="35" rx="8" fill="#fff" stroke="#1f2a30" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-size="24" font-weight="800" fill="#c9551f" font-family="Baloo 2,system-ui,sans-serif">?</text>';
 function showRoll(v,m){
   const R=$('#roll'),die=R.querySelector('.die'),p=R.querySelector('p');
-  const face=d=>{die.innerHTML=dieSVG(d).replace(/^<svg[^>]*>|<\/svg>$/g,'');};
-  clearInterval(showRoll.i);clearTimeout(showRoll.t);clearTimeout(showRoll.t2);
-  R.classList.remove('gone');R.classList.add('on');bothFX();p.textContent='…';
+  const face=d=>{die.innerHTML=d?dieSVG(d).replace(/^<svg[^>]*>|<\/svg>$/g,''):DIE_Q;};
+  const anim=c=>{die.classList.remove('shake','flip','land');void die.offsetWidth;if(c)die.classList.add(c);};
+  clearTimeout(showRoll.t);clearTimeout(showRoll.t2);clearTimeout(showRoll.t3);
+  const change=/thành \d/.test(m),prev=showRoll.last;showRoll.last=v;
+  R.classList.remove('gone');R.classList.add('on');R.classList.toggle('chg',change);bothFX();
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let n=0;die.classList.remove('land');die.classList.add('spin');
-  const settle=()=>{clearInterval(showRoll.i);face(v);die.classList.remove('spin');die.classList.add('land');p.innerHTML=esc(m).replace(new RegExp('(ra|thành) '+v),'$1 <b>'+v+'</b>');
-    showRoll.t=setTimeout(()=>R.classList.add('gone'),1700);showRoll.t2=setTimeout(()=>{R.classList.remove('on','gone');bothFX();},2150);};
+  const settle=()=>{face(v);anim(reduce?'':'flip');p.innerHTML=esc(m).replace(new RegExp('(ra|thành) '+v),'$1 <b>'+v+'</b>');
+    showRoll.t=setTimeout(()=>R.classList.add('gone'),change?2200:1800);showRoll.t2=setTimeout(()=>{R.classList.remove('on','gone','chg');bothFX();},change?2650:2250);};
   if(reduce)return settle();
-  showRoll.i=setInterval(()=>{face(1+Math.floor(Math.random()*6));if(++n>=6)settle();},90);
+  if(change){face(prev&&prev!==v?prev:0);anim('');p.textContent='Xí ngầu bị đổi…';showRoll.t3=setTimeout(settle,450);return;}
+  const who=(m.match(/^(.+?) (?:vào Lốc Xoáy, )?đổ/)||[])[1];
+  face(0);anim('shake');p.textContent=who?`${who} đang đổ…`:'Đang đổ lại…';
+  showRoll.t3=setTimeout(settle,700);
 }
 function renderChips(){
   const S=V&&V.S;let h='';
@@ -910,8 +967,8 @@ function render(){
   TALK.view(V,MODE==='net'&&!!NET.room);
   drawBoard();renderChips();renderMine();
   if(MODE==='net'&&V&&!V.S){renderLobby();show('lobby');}else hide('lobby');
-  if(V&&V.S){renderPanel();renderOver();}else{homeMine();$('#panel').innerHTML='';}
   renderCut();
+  if(V&&V.S){renderPanel();renderOver();}else{homeMine();$('#panel').innerHTML='';}
   fitBoard();
   if($('#logm').classList.contains('on'))renderLog();
   if(V&&V.S){const k=V.S.cur+'|'+V.S.phase+'|'+(V.S.mv&&V.S.mv.k);if(k!==setZoom.key){setZoom.key=k;setTimeout(()=>centerCur(true),60);}}
@@ -1415,7 +1472,7 @@ async function openHome(manual){
 }
 $('#tiers').innerHTML=RANKS.slice().reverse().map((r,i,a)=>`<span><b style="color:${r[1]}">${r[2]}</b> ${r[0]}${i<a.length-1?'–'+(a[i+1][0]-1):'+'}</span>`).join('');
 document.addEventListener('submit',e=>{if(e.target.id==='acctForm'){e.preventDefault();doAuth('login');}});
-setInterval(()=>{const r=tdlRem();document.querySelectorAll('[data-tdl]').forEach(e=>e.textContent=Math.ceil(r/1000));document.querySelectorAll('[data-tdlb]').forEach(e=>e.style.width=(r/G.TURN_MS*100)+'%');const tb=document.querySelector('.tbar');if(tb)tb.classList.toggle('low',r<10000);},250);
+setInterval(()=>{const r=tdlRem();document.querySelectorAll('[data-tdl]').forEach(e=>e.textContent=Math.ceil(r/1000));document.querySelectorAll('[data-tdlb]').forEach(e=>e.style.width=(r/G.TURN_MS*100)+'%');document.querySelectorAll('[data-tdl]').forEach(e=>{const c=e.closest('.cutcd');if(c)c.classList.toggle('low',r<10000);});},250);
 V=null;render();checkMe().then(()=>openHome());
 </script>
 </body>
