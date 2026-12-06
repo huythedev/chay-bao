@@ -265,7 +265,7 @@ export const SKILLS = {
   congBang: { n: 'Công Bằng', time: 'any', d: 'Mọi người khác bỏ ngẫu nhiên 1 vật phẩm; riêng bạn không bỏ.', ok: p => others(p).some(q => q.hand.length),
     eff: pl => { others(PL(pl.seat)).forEach(q => { if (q.hand.length) S.disc.push(q.hand.splice(rnd(q.hand.length), 1)[0]); }); log('Mọi người khác bỏ 1 vật phẩm.'); } },
   chayTiep: { n: 'Chạy Tiếp', time: 'turn', d: 'Sau khi đi xong: đổ xí ngầu và đi thêm một lần nữa.', ok: p => S.phase === 'after' && S.moved && !p.sh && !p.noMove,
-    eff: pl => { S.phase = 'roll'; S.again = 1; S.dice = []; S.steps = 0; S.bonus = 0; log(`${PL(pl.seat).name} được đi thêm lần nữa.`); } },
+    eff: pl => { S.phase = 'roll'; S.again = 1; S.moved = 0; S.dice = []; S.steps = 0; S.bonus = 0; log(`${PL(pl.seat).name} được đi thêm lần nữa.`); } },
   quenDuong: { n: 'Quen Đường', time: 'turn', d: 'Trước khi đổ xí ngầu: tới trước một sạp đang còn hàng và lấy 1 thùng ở sạp đó.', ok: p => beforeMove(p),
     needs: [{ key: 's', kind: 'stall', prompt: 'Tới sạp nào?', f: (p, i) => !S.st[i].dead && S.st[i].cr > 0 }, { key: 'n', kind: 'node', prompt: 'Đứng ở lối vào nào?', f: (p, par) => ENTRIES[par.s] }],
     eff: pl => { if (teleport(PL(pl.seat), pl.par.n)) { log(`${PL(pl.seat).name} quen đường tới sạp ${STALLS[pl.par.s][0]}.`); S.queue.unshift({ t: 'land', node: pl.par.n, seat: pl.seat }); } } }, // tới nơi thì lấy thùng
@@ -361,7 +361,8 @@ function resolvePlay(pid) {
     const before = S.dice.join(), ph = S.phase;
     def.eff(pl);
     // đổi xí ngầu ngoài khung "vừa đổ": mở lại khung đó để người khác kịp dùng Rào Đường, Lật Ngược… với số mới
-    if (ph === 'move' && S.phase === 'move' && S.dice.join() !== before && !(pl.w && pl.w.type === 'roll'))
+    // (chỉ mở một lần: nhiều lá đổi xí ngầu chồng nhau không được xếp hai lượt "afterRoll", nếu không người đi sẽ được đi 2 lần)
+    if (ph === 'move' && S.phase === 'move' && !S.moved && S.dice.join() !== before && !(pl.w && pl.w.type === 'roll') && !S.queue.some(q => q.t === 'afterRoll'))
       S.queue.push({ t: 'win', type: 'roll', data: { seat: S.cur, sh: 0 } }, { t: 'afterRoll' });
   }
   if (pl.kind === 'card') {
@@ -438,6 +439,7 @@ const RUN = {
   },
   afterRoll() {
     const p = P();
+    if (S.moved) return; // lần đổ này đã đi rồi (afterRoll thừa còn sót trong hàng đợi): không cho đi lại
     if (p.sh || p.noMove || S.phase === 'after') { S.phase = 'after'; S.ctrl = -1; return; }
     if (S.ctrl >= 0 && S.ctrl !== p.i) {
       const r = reach(p.pos, S.steps);

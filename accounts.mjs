@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 export const START = 1500;          // điểm khởi đầu
+export const PLAY = 8, LOSS = 0.5;   // điểm cộng mỗi ván đã chơi; phần bị trừ khi thua chỉ tính một nửa
 const NAME_RE = /^[\p{L}\p{N}_.\- ]{2,16}$/u;
 const key = n => String(n || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
@@ -63,6 +64,8 @@ export function makeAccounts(file, admins = ['elaina']) {
     },
     // rs: [{k, s, team}] — s càng cao càng tốt; cùng đội (team > 0) thì không so với nhau.
     // Elo theo cặp: thắng/thua/hoà với từng người, chia trung bình. Người mới (dưới 5 ván) lên xuống nhanh hơn.
+    // Không chia đều kiểu được bao nhiêu thì người khác mất bấy nhiêu: phần bị trừ chỉ tính một nửa (LOSS),
+    // và ai chơi hết ván cũng được cộng PLAY điểm, nên tổng điểm cả bàn luôn tăng.
     rate(rs, room) {
       const seen = new Set(); rs = rs.filter(r => db.users[r.k] && !seen.has(r.k) && seen.add(r.k));
       if (rs.length < 2) return [];
@@ -75,8 +78,8 @@ export function makeAccounts(file, admins = ['elaina']) {
           const E = 1 / (1 + 10 ** ((R[j] - R[i]) / 400)), Sc = r.s > o.s ? 1 : r.s < o.s ? 0 : 0.5;
           sum += Sc - E; cnt++;
         });
-        const u = db.users[r.k], K = u.games < 5 ? 90 : 60;
-        return { k: r.k, d: cnt ? Math.round(K * sum / cnt) : 0, win: r.s === best };
+        const u = db.users[r.k], K = u.games < 5 ? 90 : 60, e = cnt ? K * sum / cnt : 0;
+        return { k: r.k, d: Math.round((e < 0 ? e * LOSS : e) + PLAY), win: r.s === best };
       });
       const now = Date.now();
       return out.map(o => {
