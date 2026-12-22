@@ -105,15 +105,18 @@ function canChat(r, cid) { // chống spam: tối đa 6 tin / 8 giây mỗi máy
   if (ts.length >= 6) return false;
   ts.push(now); r.rate.set(cid, ts); return true;
 }
-// sảnh: các phòng còn người online hoặc vừa chơi trong 6 giờ qua
+// sảnh: phòng có người đang ở trong; ván dở mà mọi người rớt mạng thì hiện thêm 6 giờ để còn vào lại;
+// phòng chờ (hoặc ván đã xong) không còn ai thì sau 2 phút thôi hiện, phòng vẫn giữ và vẫn vào được bằng mã hay link.
+// thứ tự đứng yên giữa các lần tải để bấm không nhầm: phòng còn vào chơi được, rồi phòng chỉ xem được, rồi ván vắng người; trong mỗi nhóm phòng mới trước.
+const CHO_AN = +process.env.CHO_AN || 120e3;
 function roomList() {
-  const now = Date.now();
-  return [...rooms.values()]
-    .filter(r => r.seats.length && ([...r.clients.keys()].some(c => online(r, c)) || now - (r.at || 0) < 6 * 3600e3))
+  const now = Date.now(), nhom = x => !x.live ? 2 : x.playing || x.seats.length >= x.max ? 1 : 0;
+  return [...rooms.values()].reverse()
+    .filter(r => r.seats.length && ([...r.clients.keys()].some(c => online(r, c)) || now - (r.at || 0) < (r.S && !r.S.over ? 6 * 3600e3 : CHO_AN)))
     .map(r => ({ code: r.code, host: hostName(r), mode: r.mode, win: r.win, nt: r.nt, max: maxSeats(r), rounds: r.S?.rounds || 0, playing: !!(r.S && !r.S.over), over: !!r.S?.over, round: r.S?.round || 0,
       seats: r.seats.map(s => ({ name: s.name, look: s.look, bot: s.bot, online: s.bot || online(r, s.cid), ...rk(s) })),
       watching: watchers(r).length, live: [...r.clients.keys()].filter(c => online(r, c)).length, at: r.at || 0 }))
-    .sort((a, b) => (b.live > 0) - (a.live > 0) || b.at - a.at).slice(0, 30);
+    .sort((a, b) => nhom(a) - nhom(b)).slice(0, 60);
 }
 
 // ---------- gửi trạng thái: mọi máy nhận chung phần của phòng và ván, cộng một phần riêng nhỏ (bài trên tay, quyền bấm) ----------

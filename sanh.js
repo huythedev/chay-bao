@@ -23,10 +23,26 @@ export function Sanh(H) { // H: { board, vao(ten, ma), op(lenh, du lieu), lam(vi
     const me = H.toi(); set($('#sanh .ten button'), A.avatar(matToi, 66));
     const t = $('#ten'); if (me) t.value = me.name; t.disabled = !!me; $('#ten').parentElement.classList.toggle('dn', !!me);
     set($('#tkh'), me ? `<b>${rkName(me.name, { acc: 1, rt: me.rating, gm: me.games })}</b><small>${me.games ? `${rankOf(me.rating)[2]}, ${me.rating} điểm` : `${me.rating} điểm, chưa chơi ván xếp hạng nào`}</small>` : '');
-    set($('#dsp'), BAT('#1f8f83', 'phg') + `<div class="bang phg">${phg.length ? phg.slice(0, 6).map(r => { const h = r.seats[0] || {}; return `<div class="hp"><button data-a="phg" data-ma="${esc(r.code)}"><span class="mat">${A.avatar((r.seats.find(s => s.name === r.host) || h).look || 'soc', 42)}</span><span class="t"><b>${esc(r.code)}</b><small>${r.playing ? `Đang chơi vòng ${r.round}` : r.over ? 'Vừa chơi xong' : `${G.MAPS[r.mode] ? G.MAPS[r.mode].n : 'Chợ Nhỏ'}, ${(G.WINS[r.win] || G.WINS.nhieu).n.toLowerCase()}`}${r.host ? `, chủ phòng ${esc(r.host)}` : ''}</small></span><em>${r.seats.length}/${r.max || 6}<small>${r.playing || r.seats.length >= (r.max || 6) ? 'Xem' : 'Vào'}</small></em></button>${me && me.admin ? `<button class="nut nho" data-a="xoaban" data-ma="${esc(r.code)}">Xoá</button>` : ''}</div>`; }).join('') : `<p>${H.mang() == null ? 'Đang tìm phòng…' : H.mang() ? 'Chưa có phòng nào đang mở. Tạo phòng rồi gửi link cho bạn bè.' : 'Không nối được server, chỉ chơi với máy được.'}</p>`}</div>`);
+    veDs(me);
     set($('#phu'), `${[['xh', 'Xếp hạng'], ['ls', 'Lịch sử'], ['st', 'Sổ tay lá'], ['luat', 'Luật chơi'], ['tk', me ? 'Tài khoản' : 'Đăng nhập']].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}`);
     $('#tieptuc').hidden = !H.coVanCu();
   }
+
+  // danh sách phòng: khung giữ nguyên, mỗi phòng một hàng và chỉ vẽ lại hàng có đổi, nên đang cuộn hay đang bấm không bị giật mất
+  function veDs(me) {
+    if (!$('#dsl')) $('#dsp').innerHTML = BAT('#1f8f83', 'phg') + '<div class="bang phg" id="dsl"></div>';
+    const L = $('#dsl'), cu = new Map([...L.children].map(x => [x.dataset.ma, x])); let truoc = null;
+    const dat = (ma, lop, h) => { let x = cu.get(ma); cu.delete(ma); if (!x) { x = document.createElement(lop ? 'div' : 'p'); x.className = lop; x.dataset.ma = ma; } set(x, h); const sau = truoc ? truoc.nextSibling : L.firstChild; if (x !== sau) L.insertBefore(x, sau); truoc = x; };
+    for (const r of phg) {
+      const h = r.seats[0] || {}, m = r.max || 6, xem = r.playing || r.seats.length >= m;
+      dat(r.code, 'hp', `<button data-a="phg" data-ma="${esc(r.code)}"><span class="mat">${A.avatar((r.seats.find(s => s.name === r.host) || h).look || 'soc', 42)}</span><span class="t"><b>${esc(r.code)}</b><small>${r.playing ? `Đang chơi vòng ${r.round}` : r.over ? 'Vừa chơi xong' : `${G.MAPS[r.mode] ? G.MAPS[r.mode].n : 'Chợ Nhỏ'}, ${(G.WINS[r.win] || G.WINS.nhieu).n.toLowerCase()}`}${r.host ? `, chủ phòng ${esc(r.host)}` : ''}</small></span><em>${r.seats.length}/${m}<small>${xem ? 'Xem' : 'Vào'}</small></em></button>${me && me.admin ? `<button class="nut nho" data-a="xoaban" data-ma="${esc(r.code)}">Xoá</button>` : ''}`);
+    }
+    if (!phg.length) dat('', '', H.mang() == null ? 'Đang tìm phòng…' : H.mang() ? 'Chưa có phòng nào đang mở. Tạo phòng rồi gửi link cho bạn bè.' : 'Không nối được server, chỉ chơi với máy được.');
+    cu.forEach(x => x.remove());
+    const n = $('#dsnut'); n.hidden = !phg.length; set(n, `${phg.length} phòng`); if (!phg.length) moDs(false);
+  }
+  const moDs = v => { $('#sanh').classList.toggle('mods', v); $('#dsnut').setAttribute('aria-expanded', v); }; // điện thoại ngang: danh sách mở ra bên phải
+  let dangVao = false; const vaoPhong = async ma => { const t = ten(); if (!t || dangVao) return; dangVao = true; try { await H.vao(t, ma, matToi); } finally { dangVao = false; } }; // bấm liền tay không tạo ra nhiều phòng
 
   // ---------- phòng chờ ----------
   const may = s => s.bot, seat = () => V && V.you >= 0 ? V.seats[V.you] : null;
@@ -86,22 +102,23 @@ export function Sanh(H) { // H: { board, vao(ten, ma), op(lenh, du lieu), lam(vi
 
   // ---------- chuyển màn, bố cục ----------
   function hien(k) { // 'sanh' | 'phong' | ''
-    if (k === man) return; man = k; $('#sanh').hidden = k !== 'sanh'; $('#phong').hidden = k !== 'phong'; $('#cv').hidden = $('#hit').hidden = k === 'phong'; $('#cv2').hidden = k !== 'phong'; dongChon(); $('#duoi').classList.remove('mo'); $('#hit').style.pointerEvents = k ? 'none' : '';
+    if (k === man) return; man = k; $('#sanh').hidden = k !== 'sanh'; $('#phong').hidden = k !== 'phong'; $('#cv').hidden = $('#hit').hidden = k === 'phong'; $('#cv2').hidden = k !== 'phong'; dongChon(); moDs(false); $('#duoi').classList.remove('mo'); $('#hit').style.pointerEvents = k ? 'none' : '';
     if (k === 'phong') { board.stop(); bien.start(); } else { bien.stop(); board.start(); } if (k !== 'phong') { V = null; document.body.classList.remove('dong'); } if (k === 'sanh') { vanMau(); chay(); } else { clearTimeout(LT); S = null; } layout();
   }
   function layout() {
     const w = innerWidth, h = innerHeight, doc = w < 900 && h > w;
-    if (man === 'sanh') { sanh(); const c = $('#sanh .d').getBoundingClientRect(), t = $('#sanh h1').getBoundingClientRect(); board.resize(doc ? { t: t.bottom + 14, b: h - c.top + 8, l: 0, r: 0 } : { t: 16, b: 26, l: c.right + (h <= 520 ? 10 : 26), r: h <= 520 ? 0 : 18 }, doc); }
+    if (man === 'sanh') { $('#ma').placeholder = h <= 520 && !doc ? 'Mã phòng' : 'Có mã phòng? Nhập ở đây'; sanh(); const c = $('#sanh .d').getBoundingClientRect(), t = $('#sanh h1').getBoundingClientRect(); board.resize(doc ? { t: t.bottom + 14, b: h - c.top + 8, l: 0, r: 0 } : { t: 16, b: 26, l: c.right + (h <= 520 ? 10 : 26), r: h <= 520 ? 0 : 18 }, doc); }
     else if (man === 'phong') { bien.setWeather(.22); bien.resize({ t: 0, b: 0, l: 0, r: 0 }); phong(); }
   }
   const ten = () => { const t = $('#ten').value.trim(); if (!t) { toast('Nhập tên của bạn trước đã.'); $('#ten').focus(); return ''; } store.set('cb-name', t); return t; };
   document.addEventListener('click', e => {
-    if (!man) return; const b = e.target.closest('[data-a]'); if (!b) { if (!$('#chon').hidden && !e.target.closest('#chon')) dongChon(); if (!e.target.closest('.dat')) $('#duoi').classList.remove('mo'); return; }
+    if (!man) return; const b = e.target.closest('[data-a]'); if (!b) { if (!$('#chon').hidden && !e.target.closest('#chon')) dongChon(); if (!e.target.closest('.dat')) $('#duoi').classList.remove('mo'); if (!e.target.closest('#dsp')) moDs(false); return; }
     if (b.closest('#tam,#ket')) return; const d = b.dataset, chu = V && V.host;
     switch (d.a) {
-      case 'tao': { const t = ten(); if (!t) return; const AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let k = 0; k < 5; k++) c += AB[Math.floor(Math.random() * AB.length)]; return H.vao(t, c, matToi); }
-      case 'vao': { const m = G.roomCode($('#ma').value); if (!m) { toast('Nhập mã phòng trước đã.'); return $('#ma').focus(); } const t = ten(); return t && H.vao(t, m, matToi); }
-      case 'phg': { const t = ten(); return t && H.vao(t, d.ma, matToi); }
+      case 'tao': { const AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let k = 0; k < 5; k++) c += AB[Math.floor(Math.random() * AB.length)]; return vaoPhong(c); }
+      case 'vao': { const m = G.roomCode($('#ma').value); if (!m) { toast('Nhập mã phòng trước đã.'); return $('#ma').focus(); } return vaoPhong(m); }
+      case 'phg': return vaoPhong(d.ma);
+      case 'mods': return moDs(!$('#sanh').classList.contains('mods'));
       case 'mat': { const i = man === 'phong' ? +(d.i ?? V.you) : 0; if (!$('#chon').hidden && chonI === i) return dongChon(); luuTen(); chonI = i; xemKn = null; return chon(); }
       case 'dong': return dongChon();
       case 'look': if (man === 'sanh') { matToi = d.v; store.set('cb-mat', d.v); sanh(); return chon(); } if (chonI === V.you) { matToi = d.v; store.set('cb-mat', d.v); } return sua({ look: d.v });
@@ -121,8 +138,8 @@ export function Sanh(H) { // H: { board, vao(ten, ma), op(lenh, du lieu), lam(vi
     }
   });
   $('#chon').addEventListener('pointerover', e => { const b = e.target.closest('[data-a="sk"]'), p = $('#chon p'); if (b && p && e.pointerType === 'mouse') p.textContent = b.dataset.v ? SKILLS[b.dataset.v].d : 'Vào ván mới biết mình có kỹ năng gì.'; });
-  document.addEventListener('keydown', e => { if (!man) return; if (e.key === 'Escape') { dongChon(); $('#duoi').classList.remove('mo'); } if (e.key === 'Enter') { if (e.target.id === 'ma') $('[data-a="vao"]').click(); if (e.target.id === 'doiten') { luuTen(); e.target.blur(); } } });
+  document.addEventListener('keydown', e => { if (!man) return; if (e.key === 'Escape') { dongChon(); moDs(false); $('#duoi').classList.remove('mo'); } if (e.key === 'Enter') { if (e.target.id === 'ma') $('[data-a="vao"]').click(); if (e.target.id === 'doiten') { luuTen(); e.target.blur(); } } });
   $('#ten').addEventListener('change', e => store.set('cb-name', e.target.value.trim()));
 
-  return { hien, layout, dsPhong(r, t) { phg = r; top = t; if (man === 'sanh') { sanh(); } }, get top() { return top; }, get man() { return man; }, get matToi() { return matToi; }, phong(v) { V = v; if (man !== 'phong') { hien('phong'); } else phong(); }, sanh: () => man === 'sanh' && (sanh(), layout()) };
+  return { hien, layout, dsPhong(r, t) { phg = r; top = t; if (man === 'sanh') { const y = $('#sanh .d').offsetTop; sanh(); if (Math.abs($('#sanh .d').offsetTop - y) > 3) layout(); } }, get top() { return top; }, get man() { return man; }, get matToi() { return matToi; }, phong(v) { V = v; if (man !== 'phong') { hien('phong'); } else phong(); }, sanh: () => man === 'sanh' && (sanh(), layout()) };
 }
