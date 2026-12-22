@@ -9,21 +9,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as G from './game.js';
 import { makeAccounts } from './accounts.mjs';
+import { diff } from './delta.js';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 5231;
 // lỗi bất ngờ: ghi ra server-errors.log rồi chạy tiếp, để ván không bị cắt ngang
-const ERRLOG = path.join(DIR, 'server-errors.log');
+const ERRLOG = process.env.ERRLOG || path.join(DIR, 'server-errors.log');
 const logErr = (kind, e) => { try { fs.appendFileSync(ERRLOG, `[${new Date().toISOString()}] ${kind}: ${e && e.stack || e}
 `); } catch (x) {} console.error(kind, e); };
 process.on('uncaughtException', e => logErr('uncaughtException', e));
 process.on('unhandledRejection', e => logErr('unhandledRejection', e));
 const rooms = new Map();
 const ACC = makeAccounts(process.env.ACCOUNTS || path.join(DIR, 'accounts.json'), (process.env.ADMINS || 'elaina').split(',').map(x => x.trim().toLowerCase()));
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js', '/talk.js': 'talk.js', '/sound.js': 'sound.js' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/game.js': 'game.js', '/talk.js': 'talk.js', '/sound.js': 'sound.js', '/art.js': 'art.js', '/board.js': 'board.js', '/tin.js': 'tin.js', '/delta.js': 'delta.js', '/chung.js': 'chung.js', '/van.js': 'van.js', '/ket.js': 'ket.js', '/sanh.js': 'sanh.js', '/trang.js': 'trang.js', '/app.js': 'app.js', '/ui.css': 'ui.css' };
 // máy chủ STUN/TURN cho voice chat (WebRTC). Đổi bằng biến ICE (JSON), vd: ICE='[{"urls":"turn:host:3478","username":"u","credential":"p"}]'
 const ICE = (() => { try { return JSON.parse(process.env.ICE || ''); } catch (e) { return [{ urls: 'stun:stun.l.google.com:19302' }]; } })();
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg' };
 
 // Tailscale Funnel: nếu đang mở công khai cổng của game thì đưa link https lên đầu danh sách mời
 let funnelUrl = null;
@@ -54,28 +55,31 @@ function addrs() {
   return out.sort((a, b) => rank(b) - rank(a));
 }
 // lưu phòng ra đĩa để tắt/mở lại server (hoặc máy ngủ) vẫn chơi tiếp được
+// cài đặt ván của phòng: mode 'nho' | 'lon', win 'nhieu' | 'sinhton', rounds 0 = theo số người, nt = số đội (0 = tự do), ev = có sự kiện chợ mỗi vòng
+const SET = () => ({ mode: 'nho', win: 'nhieu', rounds: 0, nt: 0, ev: true });
+const maxSeats = r => (G.MAPS[r.mode] || G.MAPS.nho).max;
 const SAVE = process.env.SAVE || path.join(DIR, 'rooms.json');
 let saveT = null;
 function saveSoon() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    const out = [...rooms.values()].filter(r => r.seats.length).map(r => ({ code: r.code, host: r.host, seats: r.seats, teams: r.teams, S: r.S, chat: (r.chat || []).slice(-CHAT_KEEP), pub: Object.fromEntries(r.pub || []), at: r.at || Date.now() }));
+    const out = [...rooms.values()].filter(r => r.seats.length).map(r => ({ code: r.code, host: r.host, seats: r.seats, teams: r.teams, mode: r.mode, win: r.win, rounds: r.rounds, nt: r.nt, ev: r.ev, S: r.S, chat: (r.chat || []).slice(-CHAT_KEEP), pub: Object.fromEntries(r.pub || []), at: r.at || Date.now() }));
     fs.writeFile(SAVE + '.tmp', JSON.stringify(out), e => { if (!e) fs.rename(SAVE + '.tmp', SAVE, () => {}); });
   }, 800);
 }
 try {
   const week = Date.now() - 7 * 864e5;
   for (const x of JSON.parse(fs.readFileSync(SAVE, 'utf8'))) if ((x.at || 0) > week)
-  { if (x.S && x.S.st?.length !== G.STALLS.length) x.S = null; // ván của bản đồ cũ: về sảnh chờ
-    if (x.S?.win) x.S.win.dl = Date.now() + G.WIN_MS; // cho mọi người đủ thời gian vào lại
-    if (x.S?.tdl) x.S.tdl = Date.now() + G.TURN_MS;
-    rooms.set(x.code, { ...x, chat: x.chat || [], pub: new Map(Object.entries(x.pub || {})), clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }); }
+  { if (x.S && x.S.st?.length !== G.mapOf(x.S).STALLS.length) x.S = null; // ván của bản đồ cũ: về sảnh chờ
+    if (x.S?.win) x.S.win.dl = Date.now() + G.paceOf(x.S).win; // cho mọi người đủ thời gian vào lại
+    if (x.S?.tdl) x.S.tdl = Date.now() + G.paceOf(x.S).turn;
+    rooms.set(x.code, { ...SET(), nt: x.teams ? Math.max(2, ...x.seats.map(q => q.team || 0)) : 0, ...x, chat: x.chat || [], pub: new Map(Object.entries(x.pub || {})), clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }); }
   if (rooms.size) console.log(`Đã nạp lại ${rooms.size} phòng từ rooms.json.`);
 } catch (e) { if (e.code !== 'ENOENT') console.error('Không đọc được rooms.json:', e.message); }
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { code, host: null, seats: [], teams: false, S: null, chat: [], clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }; rooms.set(code, r); }
+  if (!r) { r = { code, host: null, seats: [], teams: false, ...SET(), S: null, chat: [], clients: new Map(), watch: new Map(), voice: new Map(), timer: null, lastMv: 0 }; rooms.set(code, r); }
   return r;
 }
 const rk = s => { const u = s && s.acc && ACC.get(s.acc); return u ? { acc: 1, rt: u.rating, gm: u.games } : {}; };
@@ -106,20 +110,45 @@ function roomList() {
   const now = Date.now();
   return [...rooms.values()]
     .filter(r => r.seats.length && ([...r.clients.keys()].some(c => online(r, c)) || now - (r.at || 0) < 6 * 3600e3))
-    .map(r => ({ code: r.code, host: hostName(r), playing: !!(r.S && !r.S.over), over: !!r.S?.over, round: r.S?.round || 0,
+    .map(r => ({ code: r.code, host: hostName(r), mode: r.mode, win: r.win, nt: r.nt, max: maxSeats(r), rounds: r.S?.rounds || 0, playing: !!(r.S && !r.S.over), over: !!r.S?.over, round: r.S?.round || 0,
       seats: r.seats.map(s => ({ name: s.name, look: s.look, bot: s.bot, online: s.bot || online(r, s.cid), ...rk(s) })),
       watching: watchers(r).length, live: [...r.clients.keys()].filter(c => online(r, c)).length, at: r.at || 0 }))
     .sort((a, b) => (b.live > 0) - (a.live > 0) || b.at - a.at).slice(0, 30);
 }
 
-function view(r, cid) {
-  const si = seatOf(r, cid), pi = playerOf(r, si);
-  return {
-    code: r.code, you: si, pi, host: r.host === cid, teams: r.teams, addrs: addrs(),
-    seats: r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team, online: s.bot || online(r, s.cid), ...rk(s) })),
-    watchers: watchers(r), hostName: hostName(r),
-    voice: voiceList(r), me: pubId(r, cid), inVoice: r.voice.has(cid),
-    S: r.S ? G.viewFor(r.S, pi) : null, opt: r.S && pi >= 0 ? G.options(r.S, pi) : null, now: Date.now() };
+// ---------- gửi trạng thái: mọi máy nhận chung phần của phòng và ván, cộng một phần riêng nhỏ (bài trên tay, quyền bấm) ----------
+// máy mới nối vào nhận bản đầy đủ; sau đó chỉ nhận phần thay đổi (delta.js). q là số thứ tự gói, lạc nhịp thì máy tự nối lại.
+const roomPart = r => ({ code: r.code, teams: r.teams, mode: r.mode, win: r.win, rounds: r.rounds, nt: r.nt, ev: r.ev, max: maxSeats(r), addrs: addrs(),
+  seats: r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team, online: s.bot || online(r, s.cid), ...rk(s) })),
+  watchers: watchers(r), hostName: hostName(r), voice: voiceList(r) });
+function minePart(r, cid) {
+  const si = seatOf(r, cid), pi = playerOf(r, si), S = r.S, p = S && S.players[pi];
+  return { you: si, pi, host: r.host === cid, me: pubId(r, cid), inVoice: r.voice.has(cid), hand: p ? p.hand : null, ch: p && S.choice && S.choice.seat === pi ? S.choice : null, opt: p ? G.options(S, pi) : null, pref: p ? { auto: !!p.auto, muteSk: !!p.muteSk } : null };
+}
+const NET_SKIP = ['log', 'tdlLeft', 'holdLeft'];
+function gamePart(r) { const v = G.viewFor(r.S, -1); v.players.forEach(p => { delete p.muteSk; delete p.auto; }); return v; }
+function flush(r) { // gửi phần thay đổi cho các máy đang nối
+  clearTimeout(r.ft); r.ft = null; r.fAt = Date.now();
+  const n = r.net || (r.net = { q: 0, room: {}, S: null, s: {}, logN: 0, mine: new Map() }), out = { q: ++n.q, now: Date.now() };
+  const a = diff(n.room, roomPart(r)); n.room = a.cur; if (a.f) out.r = a.f;
+  if (!r.S) { if (n.S) out.s0 = 2; n.S = null; n.s = {}; }
+  else {
+    if (n.S !== r.S) { out.s0 = 1; n.S = r.S; n.s = {}; n.logN = 0; }
+    const b = diff(n.s, gamePart(r), NET_SKIP); n.s = b.cur; if (b.f) out.s = b.f;
+    const k = Math.min((r.S.logN || 0) - n.logN, r.S.log.length); if (k > 0) out.L = r.S.log.slice(0, k).reverse(); n.logN = r.S.logN || 0;
+  }
+  const head = JSON.stringify(out).slice(0, -1);
+  for (const [cid, set] of r.clients) {
+    if (!set.size) { n.mine.delete(cid); continue; }
+    const m = diff(n.mine.get(cid) || {}, minePart(r, cid)); n.mine.set(cid, m.cur);
+    const line = `data: ${head}${m.f ? ',"m":' + JSON.stringify(m.f) : ''}}\n\n`;
+    for (const res of set) if (!res.fresh) { res.write(line); r.bytes = (r.bytes || 0) + line.length; }
+  }
+}
+function sendFull(r, cid, res) { // bản đầy đủ cho một máy vừa nối
+  const o = { full: 1, q: r.net.q, now: Date.now(), r: diff({}, roomPart(r)).f, m: diff({}, minePart(r, cid)).f };
+  if (r.S) { o.s0 = 1; o.s = diff({}, gamePart(r), NET_SKIP).f; o.L = r.S.log.slice().reverse(); }
+  res.fresh = false; send(res, o);
 }
 function send(res, obj) { res.write(`data: ${JSON.stringify(obj)}\n\n`); }
 // hết ván: tính điểm rank cho các ghế có tài khoản (cần ít nhất 2 tài khoản khác nhau)
@@ -130,7 +159,10 @@ function rateGame(r) {
   S.players.forEach(p => {
     const seat = r.seats[p.oi]; if (!seat || !seat.acc) return;
     let s;
-    if (S.over.final) s = p.i === S.over.win ? 1e6 : p.out ? (p.pre || 0) : 1e5;
+    if (S.over.surv) { // Sinh tồn: ai trụ lâu hơn thì cao hơn; chơi đội thì tính theo người trụ lâu nhất đội
+      const at = q => q.out ? S.outs.indexOf(q.i) : 1e6;
+      s = S.teams ? Math.max(...S.players.filter(q => q.team === p.team).map(at)) : at(p);
+    } else if (S.over.final) s = p.i === S.over.win ? 1e6 : p.out ? (p.pre || 0) : 1e5;
     else if (S.teams) s = p.out ? -1 : sc.get(p.team) ?? 0;
     else s = p.out ? -1 : p.cr;
     rs.push({ k: seat.acc, s, team: !S.over.final && S.teams ? p.team : 0 });
@@ -139,7 +171,7 @@ function rateGame(r) {
   if (S.rated.length) console.log(`Phòng ${r.code}: tính rank`, S.rated.map(x => `${x.name} ${x.old}→${x.nw}`).join(', '));
 }
 // nhật ký đầy đủ từng ván (S.log trong ván chỉ giữ 150 dòng): logs/<phòng>-<giờ bắt đầu>.txt, để tra lỗi sau ván
-const LOGDIR = path.join(DIR, 'logs');
+const LOGDIR = process.env.LOGDIR || path.join(DIR, 'logs');
 function tapLog(r) {
   const S = r.S; if (!S || !S.log) return;
   try {
@@ -164,9 +196,9 @@ function saveHist() {
   histT = setTimeout(() => { try { fs.mkdirSync(HISTDIR, { recursive: true }); const f = path.join(HISTDIR, 'index.json'); fs.writeFile(f + '.tmp', JSON.stringify(HIST.slice(0, 400)), e => { if (!e) fs.rename(f + '.tmp', f, () => {}); }); } catch (e) { logErr('saveHist', e); } }, 1000);
 }
 function histMeta(r, S, h) {
-  Object.assign(h, { code: r.code, end: Date.now(), round: S.round, teams: !!S.teams, frames: r.recF || h.frames || 0,
-    players: S.players.map((p, i) => ({ name: p.name, look: p.look, sk: p.sk, cr: p.cr, team: p.team, bot: !!p.bot, out: !!p.out, acc: !!(r.seats[p.oi] || {}).acc })),
-    over: S.over ? (S.over.win != null ? { win: S.over.win, team: S.over.team || null, final: !!S.over.final } : S.over.tie ? { tie: S.over.tie } : null) : null });
+  Object.assign(h, { code: r.code, end: Date.now(), round: S.round, map: S.map || 'nho', win: S.z ? 'sinhton' : 'nhieu', teams: !!S.teams, frames: r.recF || h.frames || 0,
+    players: S.players.map((p, i) => ({ name: p.name, look: p.look, sk: p.sk, cr: p.cr, team: p.team, bot: !!p.bot && !p.away, out: !!p.out, ...(S.outs && S.outs.includes(p.i) ? { ko: S.outs.indexOf(p.i) } : {}), acc: !!(r.seats[p.oi] || {}).acc })),
+    over: S.over ? (S.over.win != null ? { win: S.over.win, team: S.over.team || null, final: !!S.over.final, ...(S.over.surv ? { surv: 1 } : {}) } : S.over.tie ? { tie: S.over.tie } : null) : null });
   return h;
 }
 function rec(r) {
@@ -185,28 +217,12 @@ function rec(r) {
       r.recN = resume ? (S.logN || 0) : Math.max(0, (S.logN || 0) - S.log.length);
       r.recF = (HIST.find(h => h.id === S.recId) || {}).frames || 0;
     }
-    const prev = r.recPrev, d = {}, cur = {}; let any = false;
-    for (const k of Object.keys(S)) {
-      if (k === 'log' || k === 'logN') continue;
-      const v = S[k];
-      if (Array.isArray(v)) {
-        const el = v.map(x => JSON.stringify(x)); cur[k] = el;
-        const o = prev[k];
-        if (Array.isArray(o) && o.length === el.length && o.every((x, i) => x === el[i])) continue;
-        any = true;
-        if (Array.isArray(o)) { const ch = {}; let c = 0; el.forEach((x, i) => { if (x !== o[i]) { ch[i] = v[i]; c++; } }); if (c * 2 <= el.length) { d[k] = { $p: ch, n: el.length }; continue; } }
-        d[k] = v;
-      } else {
-        const j = JSON.stringify(v); cur[k] = j;
-        if (prev[k] === j) continue; any = true; d[k] = v;
-      }
-    }
-    const gone = Object.keys(prev).filter(k => !(k in cur)); if (gone.length) any = true;
+    const { cur, f: ch } = diff(r.recPrev, S, ['log', 'logN']);
     const n = Math.min((S.logN || 0) - r.recN, S.log.length), L = n > 0 ? S.log.slice(0, n).reverse() : [];
     r.recPrev = cur;
-    if (!any && !L.length) return;
+    if (!ch && !L.length) return;
     r.recN = S.logN || 0; r.recF = (r.recF || 0) + 1;
-    const f = { t: Date.now(), d }; if (gone.length) f.x = gone; if (L.length) f.L = L;
+    const f = { t: Date.now(), d: {}, ...ch }; if (L.length) f.L = L;
     fs.appendFileSync(recPath(S.recId), JSON.stringify(f) + '\n');
     const h = HIST.find(x => x.id === S.recId); if (h) { histMeta(r, S, h); saveHist(); }
   } catch (e) { logErr('rec', e); }
@@ -227,14 +243,15 @@ function closeRoom(r, msg) {
   for (const [, set] of r.clients) for (const res of set) { try { send(res, { kicked: msg }); res.end(); } catch (e) {} }
   r.clients.clear(); rooms.delete(r.code); saveSoon();
 }
-function broadcast(r) {
+// calm: chỉ có người nối vào / rớt mạng, ván không đổi, nên giữ nguyên đồng hồ đang chạy (nếu đặt lại thì mạng chập chờn làm máy không bao giờ kịp đi)
+function broadcast(r, calm) {
   if (!rooms.has(r.code) || rooms.get(r.code) !== r) return;
   rec(r);
   tapLog(r);
   rateGame(r);
-  for (const [cid, set] of r.clients) { const v = view(r, cid); for (const res of set) send(res, v); }
+  if (Date.now() - (r.fAt || 0) >= 60) flush(r); else if (!r.ft) r.ft = setTimeout(() => flush(r), 60); // gộp các thay đổi sát nhau
   r.at = Date.now(); saveSoon();
-  schedule(r);
+  if (!calm || !r.timer) schedule(r);
 }
 function schedule(r) {
   clearTimeout(r.timer); r.timer = null;
@@ -245,12 +262,17 @@ function schedule(r) {
   if (S.tdl && !S.win) { const tl = Math.max(50, S.tdl - Date.now() + 30); if (delay === null || tl < delay) { delay = tl; fn = () => G.tickTime(S, Date.now()); } } // hết 30 giây: máy làm thay
   if (hl && (delay === null || hl < delay)) { delay = hl; fn = () => G.tickTime(S, Date.now()); }
   if (G.pendingBot(S) && !(hl && !S.choice && !S.win)) {
-    let d = S.choice || S.win ? G.PACE.quick : G.PACE.act;
-    if (S.mv.k !== r.lastMv) { d += S.mv.path.length * G.PACE.step; r.lastMv = S.mv.k; }
+    const pc = G.paceOf(S); let d = S.choice || S.win ? pc.quick : pc.act;
+    if (S.mv.k !== r.lastMv) { d += S.mv.path.length * pc.step; r.lastMv = S.mv.k; }
     if (delay === null || d < delay) { delay = d; fn = () => G.botStep(S); }
   }
-  if (fn) r.timer = setTimeout(() => { try { if (fn()) broadcast(r); else schedule(r); } catch (e) { logErr('timer ' + r.code, e); } }, delay);
+  if (fn) r.timer = setTimeout(() => { r.timer = null; try { if (fn()) broadcast(r); else schedule(r); } catch (e) { logErr('timer ' + r.code, e); } }, delay);
 }
+
+const freeLook = r => G.LK.find(k => !r.seats.some(s => s.look === k)) || G.LK[r.seats.length % G.LK.length];
+const smallTeam = r => { const n = r.nt || 2, c = Array.from({ length: n }, (_, i) => r.seats.filter(s => s.team === i + 1).length); return 1 + c.indexOf(Math.min(...c)); };
+const unevenTeams = r => { const c = Array.from({ length: r.nt }, (_, i) => r.seats.filter(s => s.team === i + 1).length); return c.some(x => x !== c[0] || !x); };
+const addBot = r => { const look = freeLook(r); let name = 'Máy ' + G.LOOKS[look].n, k = 2; while (r.seats.some(s => s.name === name)) name = `Máy ${G.LOOKS[look].n} ${k++}`; r.seats.push({ cid: null, name: name.slice(0, 20), look, sk: '', bot: true, team: smallTeam(r) }); };
 
 function api(body) {
   const { op, cid } = body;
@@ -301,26 +323,42 @@ function api(body) {
           if (s.left) { s.left = 0; s.bot = false; const p = r.S.players[playerOf(r, j)]; if (p) { p.bot = false; r.S.log.unshift(`${s.name} vào chơi lại.`); } } if (!r.seats.some(s => s.cid === r.host)) r.host = cid; return { ok: 1 }; }
         return watchAs();
       }
-      if (r.seats.length >= 6) return watchAs();
-      const look = G.LK.find(k => !r.seats.some(s => s.look === k));
+      if (r.seats.length >= maxSeats(r)) return watchAs();
+      const look = freeLook(r);
       let nm = name, k = 2; while (r.seats.some(x => ACC.key(x.name) === ACC.key(nm))) nm = name.slice(0, 13) + ' ' + k++;
-      r.seats.push({ cid, name: nm, acc: ak, look, sk: '', bot: false, team: 1 + (r.seats.length % 2) });
+      r.seats.push({ cid, name: nm, acc: ak, look, sk: '', bot: false, team: smallTeam(r) });
       return { ok: 1 };
     }
     case 'seat': {
       if (r.S || si < 0) return { err: 'Không đổi được lúc này.' };
       const s = r.seats[body.i != null && isHost ? +body.i : si]; if (!s) return { err: 'Không có ghế này.' };
       if (body.name != null && !s.acc) { const n = cleanName(body.name); if (ACC.taken(n)) return { err: 'Tên này đã có tài khoản.' }; s.name = n; }
-      if (body.look && G.LOOKS[body.look]) { if (r.seats.some(x => x !== s && x.look === body.look)) return { err: 'Nhân vật này đã có người chọn.' }; s.look = body.look; }
-      if (body.sk != null) { if (body.sk && !G.SKILLS[body.sk]) return { err: 'Kỹ năng không hợp lệ.' }; if (body.sk && r.seats.some(x => x !== s && x.sk === body.sk)) return { err: 'Kỹ năng này đã có người chọn.' }; s.sk = body.sk; }
-      if (body.team != null) s.team = Math.max(1, Math.min(3, +body.team || 1));
+      if (body.look && G.LOOKS[body.look]) { if (!G.pickLook(r.seats, s, body.look)) return { err: 'Nhân vật này đã có người chọn.' }; }
+      if (body.sk != null) { if (body.sk && !G.SKILLS[body.sk]) return { err: 'Kỹ năng không hợp lệ.' }; if (body.sk && r.seats.filter(x => x !== s && x.sk === body.sk).length >= (r.mode === 'lon' ? 2 : 1)) return { err: 'Kỹ năng này đã có người chọn.' }; s.sk = body.sk; }
+      if (body.team != null) s.team = Math.max(1, Math.min(r.nt || 1, +body.team || 1));
       return { ok: 1 };
     }
     case 'addbot': {
       if (!isHost || r.S) return { err: 'Chỉ chủ phòng thêm được máy.' };
-      if (r.seats.length >= 6) return { err: 'Phòng đã đủ 6 người.' };
-      const look = G.LK.find(k => !r.seats.some(s => s.look === k));
-      r.seats.push({ cid: null, name: 'Máy ' + G.LOOKS[look].n, look, sk: '', bot: true, team: 1 + (r.seats.length % 2) });
+      const mx = maxSeats(r); if (r.seats.length >= mx) return { err: `Phòng đã đủ ${mx} người.` };
+      for (let k = Math.max(1, Math.min(mx, +body.n || 1)); k > 0 && r.seats.length < mx; k--) addBot(r);
+      return { ok: 1 };
+    }
+    case 'set': { // chủ phòng đổi cài đặt ván: mode, win, rounds, nt, ev; even: thêm máy cho đều đội
+      if (!isHost || r.S) return { err: 'Chỉ chủ phòng đổi được.' };
+      if (body.mode && G.MAPS[body.mode] && body.mode !== r.mode) {
+        const mx = G.MAPS[body.mode].max, men = r.seats.filter(s => !s.bot).length;
+        if (men > mx) return { err: `${G.MAPS[body.mode].n} chỉ có ${mx} chỗ, phòng đang có ${men} người.` };
+        for (let i = r.seats.length - 1; i >= 0 && r.seats.length > mx; i--) if (r.seats[i].bot) r.seats.splice(i, 1);
+        r.mode = body.mode; r.rounds = 0;
+        if (r.mode === 'nho') { const seen = new Set(); r.seats.forEach(s => { if (s.sk && seen.has(s.sk)) s.sk = ''; else if (s.sk) seen.add(s.sk); }); }
+        if (r.nt > 3 && r.mode === 'nho') body.nt = 0;
+      }
+      if (body.win && G.WINS[body.win]) r.win = body.win;
+      if (body.ev != null) r.ev = !!body.ev;
+      if (body.rounds != null) r.rounds = +body.rounds ? Math.max(2, Math.min(20, Math.round(+body.rounds))) : 0;
+      if (body.nt != null) { const nt = +body.nt; if (![0, 2, 3, 6].includes(nt) || (nt === 6 && r.mode !== 'lon')) return { err: 'Số đội không hợp lệ.' }; r.nt = nt; r.teams = nt > 0; if (nt) r.seats.forEach((s, i) => { s.team = 1 + i % nt; }); }
+      if (body.even && r.nt) while (r.seats.length < maxSeats(r) && unevenTeams(r)) addBot(r);
       return { ok: 1 };
     }
     case 'remove': {
@@ -328,12 +366,12 @@ function api(body) {
       const i = +body.i; if (!r.seats[i] || r.seats[i].cid === cid) return { err: 'Không xoá được.' };
       r.seats.splice(i, 1); return { ok: 1 };
     }
-    case 'teams': { if (!isHost || r.S) return { err: 'Chỉ chủ phòng đổi được.' }; r.teams = !!body.on; return { ok: 1 }; }
+    case 'teams': { if (!isHost || r.S) return { err: 'Chỉ chủ phòng đổi được.' }; r.teams = !!body.on; r.nt = r.teams ? r.nt || 2 : 0; if (r.nt) r.seats.forEach(s => { if (!(s.team >= 1 && s.team <= r.nt)) s.team = smallTeam(r); }); return { ok: 1 }; }
     case 'start': {
       if (!isHost || r.S) return { err: 'Chỉ chủ phòng bắt đầu được.' };
       if (r.seats.length < 2) return { err: 'Cần ít nhất 2 người chơi.' };
       if (r.teams) { const t = {}; r.seats.forEach(s => t[s.team] = (t[s.team] || 0) + 1); const v = Object.values(t); if (v.length < 2 || v.some(x => x !== v[0])) return { err: 'Chơi đội: cần ít nhất 2 đội, số người mỗi đội bằng nhau.' }; }
-      r.S = G.newGame(r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team })), r.teams);
+      r.S = G.newGame(r.seats.map(s => ({ name: s.name, look: s.look, sk: s.sk, bot: s.bot, team: s.team })), r.teams, { map: r.mode, win: r.win, rounds: r.rounds, ev: r.ev });
       r.lastMv = 0; return { ok: 1 };
     }
     case 'act': {
@@ -382,13 +420,18 @@ function api(body) {
     case 'leave': { // rời phòng: ở phòng chờ thì bỏ ghế; đang chơi thì máy chơi thay
       r.watch.delete(cid); r.voice.delete(cid);
       if (si >= 0) {
-        if (!r.S) r.seats.splice(si, 1);
+        if (!r.S) { r.seats.splice(si, 1); if (!r.seats.some(s => !s.bot)) r.seats = []; } // phòng chờ chỉ còn máy thì dọn luôn
         else { const s = r.seats[si], p = r.S.players[playerOf(r, si)]; s.bot = true; s.left = 1; s.cid = null; if (p) { p.bot = true; if (!r.S.over) r.S.log.unshift(`${s.name} rời phòng, máy chơi thay.`); } }
       }
       if (isHost) { const nx = r.seats.find(s => !s.bot && s.cid && online(r, s.cid)) || r.seats.find(s => !s.bot && s.cid); r.host = nx ? nx.cid : null; }
       return { ok: 1 };
     }
     case 'lobby': { if (!isHost) return { err: 'Chỉ chủ phòng làm được.' }; r.S = null; return { ok: 1 }; }
+    case 'emo': { // biểu cảm nhanh: hiện trên đầu nhân vật vài giây
+      const pi = playerOf(r, si); if (pi < 0 || !G.EMOS[body.k]) return { err: 'Đang xem thì chưa gửi được biểu cảm.' };
+      const now = Date.now(); r.emoAt ||= new Map(); if (now - (r.emoAt.get(cid) || 0) < 900) return { ok: 1 }; r.emoAt.set(cid, now);
+      toAll(r, { emo: { p: pi, k: body.k } }); return { ok: 1 };
+    }
     case 'chat': {
       const me = whoIn(r, cid); if (!me) return { err: 'Vào phòng rồi mới chat được.' };
       const t = String(body.text || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\s+\n/g, '\n').trim().slice(0, CHAT_LEN);
@@ -418,7 +461,7 @@ function api(body) {
   return { err: 'Lệnh không hợp lệ.' };
 }
 
-const NOCAST = new Set(['delRoom', 'chat', 'rtc']); // các lệnh tự gửi tin riêng, không cần gửi lại cả bàn
+const NOCAST = new Set(['delRoom', 'chat', 'rtc', 'emo']); // các lệnh tự gửi tin riêng, không cần gửi lại cả bàn
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && FILES[url.pathname]) {
@@ -454,13 +497,13 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write('retry: 2000\n\n');
     if (!r.clients.has(cid)) r.clients.set(cid, new Set());
-    r.clients.get(cid).add(res);
+    res.fresh = true; r.clients.get(cid).add(res);
     if (r.chat.length) send(res, { chatAll: r.chat.slice(-CHAT_KEEP) });
-    broadcast(r);
+    broadcast(r, true); flush(r); sendFull(r, cid, res);
     const hb = setInterval(() => res.write(': ping\n\n'), 20000);
-    req.on('close', () => { clearInterval(hb); r.clients.get(cid)?.delete(res); broadcast(r);
+    req.on('close', () => { clearInterval(hb); r.clients.get(cid)?.delete(res); broadcast(r, true);
       // mất kết nối hẳn 20 giây thì bỏ khỏi voice (rớt mạng ngắn thì giữ, cuộc gọi WebRTC vẫn chạy)
-      if (r.voice.has(cid)) setTimeout(() => { if (!online(r, cid) && r.voice.delete(cid)) broadcast(r); }, 20000).unref(); });
+      if (r.voice.has(cid)) setTimeout(() => { if (!online(r, cid) && r.voice.delete(cid)) broadcast(r, true); }, 20000).unref(); });
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api') {
@@ -468,7 +511,7 @@ const server = http.createServer((req, res) => {
     req.on('data', c => { data += c; if (data.length > 1e5) req.destroy(); });
     req.on('end', () => {
       let out;
-      try { const body = JSON.parse(data || '{}'); out = api(body); const r = rooms.get(G.roomCode(body.room)); if (r && out.ok && !NOCAST.has(body.op)) broadcast(r); }
+      try { const body = JSON.parse(data || '{}'); out = api(body); const r = rooms.get(G.roomCode(body.room)); if (r && out.ok && ['hello', 'botify', 'giveSeat', 'kick', 'leave'].includes(body.op) && r.S && !r.S.over && r.S.map === 'lon') G.poke(r.S); if (r && out.ok && !NOCAST.has(body.op)) broadcast(r); }
       catch (e) { logErr('api', e); out = { err: 'Lỗi server: ' + e.message }; }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(out));
     });

@@ -111,21 +111,33 @@ export function Sound(store) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { setOpen(false); btn.focus(); } });
   }
 
-  return { play, duckMusic, mount };
+  // đọc / đổi một tuỳ chọn: music, mv (to nhỏ nhạc), sfx, sv (to nhỏ hiệu ứng)
+  function chinh(k, v) { if (v === undefined) return P[k]; P[k] = v; if (k === 'music' && !v) stopMusic(); apply(); if (k === 'sv' || (k === 'sfx' && v)) play('card'); }
+  return { play, duckMusic, mount, chinh };
 }
 
 // nhật ký ván → tiếng hiệu ứng. Trả về danh sách tên (cũ trước, mới sau), tối đa vài tiếng một lần.
 const RULES = [
+  [/^Sự kiện vòng/, 'turn'],
+  [/^Pháo nổ|^Vòi rồng|^Bão tràn vào|^Bão phủ kín|^Bão mạnh thêm/, 'storm'],
+  [/bị loại, còn|giẫm phải sầu riêng| húc |Dưa hấu lăn trúng|bật quạt khổng lồ/, 'hit'],
+  [/nhặt được 1 thùng rơi|trúng độc đắc|đem thùng tặng|thùng cứu trợ|phát lộc/, 'crate_up'],
+  [/làm rơi 1 thùng/, 'crate_down'],
+  [/ ra (Búa|Kéo|Bao), /, 'play'],
+  [/uống trà đá|đã quay lại/, 'heal'],
+  [/đang cầm pháo cháy|Pháo nhảy|bị dính vào nhau|say sóng|mê .+, thùng lấy|Vòng sau bão/, 'cancel'],
+  [/loạng choạng đi tới|kéo lê theo/, 'ferry'],
+  [/tráo hết bài|giơ nam châm|đưa .+ 1 lá|đền 1 lá|mủi lòng/, 'card'],
   [/ dùng (lá|kỹ năng) /, 'play'],
   [/bị huỷ\.$|không có tác dụng|không bị ảnh hưởng|Không đổi chỗ được|bị cấm dùng|quên mất kỹ năng|hết giờ, máy làm thay|Không có lựa chọn hợp lệ/, 'cancel'],
   [/đá .+ sang ô bên cạnh/, 'hit'],
-  [/lấy 1 thùng của |mất 1 thùng/, 'crate_down'],
-  [/lấy 1 thùng ở sạp|hưởng ké \d+ thùng|lấy được thùng cuối/, 'crate_up'],
+  [/lấy \d+ thùng của |mất \d+ thùng/, 'crate_down'],
+  [/lấy \d+ thùng ở sạp|hưởng ké \d+ thùng|lấy được thùng cuối/, 'crate_up'],
   [/vào Lều Trú Ẩn|Cây đổ|kéo .+ vào Lều|Còi báo động/, 'shelter'],
   [/thoát khỏi Lều|ra khỏi Lều|kỹ năng đã hồi/, 'heal'],
   [/Ngập Nước/, 'water'],
   [/mất lượt|đau bụng|không được di chuyển|không được lấy thùng|bị Đóng Cửa|vẫn kẹt trong Lều/, 'cancel'],
-  [/đi phà tới|chèo xuồng|được chở tới|đổi chỗ cho nhau|bám theo|tới cạnh mình|quen đường|bị đẩy đi|đi thêm lần nữa|Đi thêm 2 bước/, 'ferry'],
+  [/đi phà tới|trượt thêm 1 ô|chèo xuồng|được chở tới|đổi chỗ cho nhau|bám theo|tới cạnh mình|quen đường|bị đẩy đi|đi thêm lần nữa|Đi thêm 2 bước/, 'ferry'],
   [/bỏ lá|hất văng lá|trượt ngã|bỏ 1 vật phẩm|Mọi người khác bỏ/, 'card_lose'],
   [/nhặt được 1 vật phẩm|bốc thêm|Mỗi người bốc|lượm lại|bắt chước|nhận lại \d+ lá|vật phẩm của /, 'card'],
 ];

@@ -120,7 +120,7 @@ export function Talk({ api, toast, esc, looks, onMsg }) {
       <div class="tmuted" id="tmuted" hidden></div>
       <div class="tmsgs" id="tmsgs" aria-live="polite"></div>
       <div class="tquick">${QUICK.map(q => `<button type="button" data-t="quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <form class="tform" id="tform" autocomplete="off"><input id="tin" maxlength="300" placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn"><button id="tsend" aria-label="Gửi" disabled>${svg('send', 20)}</button></form>
+      <form class="tform" id="tform" autocomplete="off"><input id="tmsgi" maxlength="300" placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn"><button id="tsend" aria-label="Gửi" disabled>${svg('send', 20)}</button></form>
       <div class="tcnt" id="tcnt"></div>
     </section>
     <div class="tpeek" id="tpeek" hidden></div>
@@ -180,7 +180,7 @@ export function Talk({ api, toast, esc, looks, onMsg }) {
   function setOpen(on) {
     open = on; $('#tpanel').hidden = !on; root.classList.toggle('open', on);
     $('#tfab').setAttribute('aria-expanded', on); $('#tpeek').hidden = true;
-    if (on) { unread = 0; badge(); renderMsgs(true); renderVoice(); if (matchMedia('(pointer:fine)').matches) $('#tin').focus(); }
+    if (on) { unread = 0; badge(); renderMsgs(true); renderVoice(); if (matchMedia('(pointer:fine)').matches) $('#tmsgi').focus(); }
   }
   async function sendChat(text) {
     text = text.trim(); if (!text) return;
@@ -400,7 +400,7 @@ export function Talk({ api, toast, esc, looks, onMsg }) {
       return renderVoice();
     }
   });
-  const inp = $('#tin');
+  const inp = $('#tmsgi');
   inp.addEventListener('input', () => {
     $('#tsend').disabled = !inp.value.trim();
     $('#tcnt').textContent = inp.value.length > 240 ? `${inp.value.length}/300` : '';
